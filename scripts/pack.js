@@ -36,7 +36,7 @@ function hasWine() { try { execFileSync('wine', ['--version'], { stdio: 'ignore'
     appCategoryType: 'public.app-category.entertainment',
     extendInfo: platform === 'darwin' ? { LSUIElement: true, NSAccessibilityUsageDescription: 'Juju reacts when you type or click (event types only — never key contents).' } : undefined,
     win32metadata: canRcedit ? { CompanyName: 'JujuPet', ProductName: 'JujuPet', FileDescription: 'Juju desktop pet' } : undefined,
-    ignore: [/^\/(out|test|tools|scripts|art|build|docs\/drafts|\.git|\.github)(\/|$)/, /^\/node_modules\/\.bin/, /\.(log|zip|tar)$/, /(^|\/)(API_?KEY|AIGC_API)[^/]*\.txt$/i, /(^|\/)\.env$/]
+    ignore: [/^\/(out|test|tools|scripts|art|build|docs\/drafts|docs\/readme|README[^/]*|\.git|\.github)(\/|$)/, /^\/node_modules\/\.bin/, /\.(log|zip|tar)$/, /(^|\/)(API_?KEY|AIGC_API)[^/]*\.txt$/i, /(^|\/)\.env$/]
   });
   console.log('packed:', outs.join(', '));
   if (!share) return;
