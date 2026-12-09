@@ -54,6 +54,8 @@ function hasWine() { try { execFileSync('wine', ['--version'], { stdio: 'ignore'
   };
   for (const o of outs) scan(o);
   console.log('secret scan clean');
+  // 使用说明放到包的最外层，CRLF 换行方便记事本打开
+  fs.writeFileSync(path.join(outs[0], '使用说明.txt'), '\ufeff' + fs.readFileSync(path.join(ROOT, 'docs', '使用说明.txt'), 'utf8').replace(/\r?\n/g, '\r\n'));
   const zip = path.join(ROOT, 'out', `${pkg.productName}-${pkg.version}-share.zip`);
   execFileSync('zip', ['-qr9', zip, path.basename(outs[0])], { cwd: path.join(ROOT, 'out'), stdio: 'inherit' });
   console.log('zip:', zip);
