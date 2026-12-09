@@ -13,6 +13,31 @@ async function shot(win, file) {
   return path.basename(p);
 }
 
+// 行为检查：模拟“在别的程序里”打字 / 点鼠标，确认她会跟着动
+async function behave(p, send) {
+  const dbg = () => p.webContents.executeJavaScript('window.__dbg()');
+  const r = {};
+  p.blur();                                   // 焦点在别的程序上（玩家平时的情况）
+  for (let i = 0; i < 12; i++) { send(p, 'hook:kb', { type: 'key' }); await wait(70); }
+  r.typing = (await dbg()).shown;
+  await wait(2200);
+  for (let i = 0; i < 4; i++) { send(p, 'hook:click', { button: 1 }); await wait(150); }
+  await wait(250);
+  r.click = (await dbg()).shown;
+  r.ok = r.typing === 'typing' && r.click === 'click';
+  return r;
+}
+async function walkCheck(p) {
+  const ok = await p.webContents.executeJavaScript('window.__tryWalk()');
+  await wait(300);
+  return { started: ok, state: await p.webContents.executeJavaScript('window.__dbg()') };
+}
+const say = (p) => p.webContents.executeJavaScript("document.querySelector('.say-text').textContent");
+async function chat(p, send, text) {
+  send(p, 'pet:openChat'); await wait(700);
+  await p.webContents.executeJavaScript(`(() => { const i = document.getElementById('chatInput'); i.value = ${JSON.stringify(text)}; document.getElementById('chat').requestSubmit(); })()`);
+}
+
 async function run({ app, pet, openAux, raising, send, dir }) {
   fs.mkdirSync(dir, { recursive: true });
   const report = { ok: true, shots: [], console: [], steps: [] };
@@ -57,6 +82,20 @@ async function run({ app, pet, openAux, raising, send, dir }) {
     report.transition = await probe.catch((e) => ({ error: String(e) }));
     step('transition ' + JSON.stringify(report.transition));
     report.shots.push(await shot(p, path.join(dir, '01b_after_interrupts.png')));
+    await wait(6500);
+    report.behaviorFresh = await behave(p, send); step('behavior fresh ' + JSON.stringify(report.behaviorFresh));
+    // 复现 1：Kimi 新模型只允许 temperature=1，应自动适配；裸标签 [tease] 应显示成 emoji
+    await chat(p, send, '温度测试');
+    await wait(5500);
+    report.kimiTemp = { text: await say(p), state: await p.webContents.executeJavaScript('window.__dbg()') };
+    step('kimi temperature ' + JSON.stringify(report.kimiTemp));
+    // 复现 2：AI 报错之后，打字 / 点击反应还在
+    await chat(p, send, '触发错误');
+    await wait(4200);
+    report.errorText = await say(p);
+    report.behaviorAfterError = await behave(p, send); step('behavior after error ' + JSON.stringify(report.behaviorAfterError));
+    await wait(12000);   // 对话框 10 秒没用会自动收起
+    report.walkAfterChat = await walkCheck(p); step('walk after chat ' + JSON.stringify(report.walkAfterChat));
 
     send(p, 'pet:openChat');
     await wait(900);
@@ -95,6 +134,15 @@ async function run({ app, pet, openAux, raising, send, dir }) {
     report.ok = false; report.error = String(e && e.stack || e);
   }
   if (report.console.some((c) => c.level >= 3 || c.crash)) report.ok = false;
+  const kt = report.kimiTemp && report.kimiTemp.text || '';
+  report.checks = {
+    behaviorFresh: !!(report.behaviorFresh && report.behaviorFresh.ok),
+    behaviorAfterError: !!(report.behaviorAfterError && report.behaviorAfterError.ok),
+    walkAfterChat: !!(report.walkAfterChat && report.walkAfterChat.started),
+    kimiTemperatureRecovered: /温度没问题/.test(kt),
+    bareTagsAsEmoji: kt.includes('😜') && !/\[(tease|happy)\]/.test(kt)
+  };
+  if (Object.values(report.checks).some((v) => !v)) report.ok = false;
   fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(report, null, 2));
   step('done ok=' + report.ok);
   app.exit(report.ok ? 0 : 1);

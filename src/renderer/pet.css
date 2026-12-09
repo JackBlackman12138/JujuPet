@@ -37,8 +37,9 @@ html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
   transform-origin: 50% 100%; }
 .say::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 16px; height: 16px; margin-left: -8px;
   border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
-.say-text { display: block; max-height: 196px; overflow-y: auto; scrollbar-width: thin; user-select: text; cursor: text; }
-.say-text::-webkit-scrollbar { width: 4px; } .say-text::-webkit-scrollbar-thumb { background: #E6C7AC; border-radius: 4px; }
+.say-text { display: block; max-height: 196px; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; cursor: grab; }
+.say-text::-webkit-scrollbar { display: none; }               /* 不显示滚动条：滚轮或按住拖动查看 */
+.say-text.dragging { cursor: grabbing; }
 .say.typing .say-text::after { content: ""; display: inline-block; width: 2px; height: 15px; margin-left: 2px; background: var(--ink); vertical-align: -2px; animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0 } }
 .name-tag, .fruit { display: none; }

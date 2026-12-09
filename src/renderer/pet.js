@@ -182,6 +182,8 @@
     if (!sleeping && now() - lastActivity > sleepAfter && !ai && !dragging && !walking) {
       setSleeping(true); play('yawn', 3500, 20, line('sleep'));
     }
+    // 保护：AI 状态 90 秒没有任何消息就复位，绝不让她一直卡在“思考中”
+    if (ai && now() - lastAiEvent > 90000) { ai = null; animHide(thinkEl, 'leaving', 300); cur.until = 0; }
     if (now() >= cur.until) { cur = { state: baseState(), pri: 0, until: 0 }; show(cur.state, true); }
   }, 120);
   function activity() {
@@ -193,7 +195,23 @@
   // ---------- 气泡 ----------
   const sayEl = $('#say'), sayText = sayEl.querySelector('.say-text');
   const thinkEl = $('#think'), thinkText = thinkEl.querySelector('.think-text'), thinkTitle = thinkEl.querySelector('.think-title');
-  let target = '', typed = 0, typeTimer = null, hideTimer = null, sayHover = false, sayDone = true, holdMs = 4000;
+  let target = '', typed = 0, typeTimer = null, hideTimer = null, sayHover = false, sayDone = true, holdMs = 4000, userScrolled = false;
+  // 气泡滚动：没有滚动条，滚轮或按住鼠标上下拖动查看
+  const atBottom = () => sayText.scrollHeight - sayText.scrollTop - sayText.clientHeight < 6;
+  sayText.addEventListener('wheel', () => setTimeout(() => (userScrolled = !atBottom()), 30), { passive: true });
+  let dragScroll = null;
+  sayText.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || sayText.scrollHeight <= sayText.clientHeight) return;
+    dragScroll = { y: e.clientY, top: sayText.scrollTop };
+    sayText.classList.add('dragging');
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragScroll) return;
+    sayText.scrollTop = dragScroll.top - (e.clientY - dragScroll.y);
+    userScrolled = !atBottom();
+  });
+  window.addEventListener('mouseup', () => { if (dragScroll) { dragScroll = null; sayText.classList.remove('dragging'); } });
   function animShow(el) {
     clearTimeout(el._leaveTimer);
     el.classList.remove('leaving', 'fading', 'entering');
@@ -212,7 +230,7 @@
     animHide(thinkEl, 'leaving', 300);
     clearTimeout(sayEl._leaveTimer);
     sayEl.className = 'say ' + mode + ' typing';
-    sayText.textContent = ''; target = ''; typed = 0; sayDone = false;
+    sayText.textContent = ''; target = ''; typed = 0; sayDone = false; userScrolled = false;
     animShow(sayEl);
     if (!typeTimer) typeTimer = setInterval(typeStep, 30);
   }
@@ -220,7 +238,7 @@
     if (typed < target.length) {
       const n = target.length - typed > 60 ? 3 : 1;
       sayText.textContent = target.slice(0, typed + n); typed += n;
-      sayText.scrollTop = sayText.scrollHeight;
+      if (!userScrolled) sayText.scrollTop = sayText.scrollHeight;
       return;
     }
     if (sayDone) {
@@ -240,7 +258,7 @@
     sayQueue.push({ text, hold, t: now() });
     if (sayQueue.length === 1) (function pump() {
       if (!sayQueue.length) return;
-      const busy = ai || (!sayEl.hidden && sayEl.classList.contains('answer'));
+      const busy = ai || (!sayEl.hidden && !sayEl.classList.contains('leaving'));   // 任何气泡还在显示（回答、报错）都先等着
       if (busy && now() - sayQueue[0].t < 60000) { setTimeout(pump, 400); return; }
       const it = sayQueue.shift();
       say(it.text, it.hold, true);
@@ -259,12 +277,9 @@
 
   // ---------- AI 对话 ----------
   let full = '', gotContent = false, reasonBuf = '', lastUserMsg = '';
-  function cleanText(s) {
-    let t = s.replace(/\[(emo|remind):[^\]]*\]/gi, '');
-    const i = t.lastIndexOf('[');
-    if (i >= 0 && t.indexOf(']', i) < 0 && t.length - i < 48) t = t.slice(0, i);
-    return t.replace(/^\s+/, '');
-  }
+  // 情绪标签（[emo:happy] / [happy] / [开心]）在气泡里显示成 emoji；还没写完的标签先藏起来
+  const KNOWN_EMO = Object.keys(M.emotions);
+  const cleanText = (s, partial = true) => JujuTags.display(s, KNOWN_EMO, partial);
   function activitySummary() {
     const mins = Math.round((now() - sessionStart) / 60000);
     const work = Math.round((now() - activeSince) / 60000);
@@ -282,11 +297,13 @@
     if (!text) return;
     if (kind !== 'proactive') lastUserMsg = text;
     stopWalk();
-    ai = 'think'; aiEmo = null; full = ''; gotContent = false; reasonBuf = '';
+    ai = 'think'; aiEmo = null; full = ''; gotContent = false; reasonBuf = ''; lastAiEvent = now();
     cur.until = 0; show('think'); showThink();
     api.chat({ text, kind: kind || 'user', activity: activitySummary() });
   }
+  let lastAiEvent = 0;
   api.onChat((ev) => {
+    lastAiEvent = now();
     if (ev.type === 'start') { aiMsg = ev.id; return; }
     if (ev.id !== aiMsg) return;                          // 旧消息的残余事件
     if (ev.type === 'reasoning') {
@@ -315,7 +332,7 @@
       typed = 0; sayText.textContent = ''; target = ev.text;
     } else if (ev.type === 'done') {
       if (!gotContent) { gotContent = true; ai = 'talk'; openBubble('answer'); }
-      target = cleanText(full + ' ').trim() || '……';
+      target = cleanText(full, false).trim() || '……';
       finishBubble();
       const msg = aiMsg;
       const wait = setInterval(() => {
@@ -372,6 +389,7 @@
   }
   function closeChat(mode) {
     clearTimeout(chatIdleTimer);
+    chatInput.blur();
     const fade = mode === 'fade';
     animHide(chatForm, fade ? 'fading' : 'leaving', fade ? 800 : 300);
     setTimeout(() => { if (chatForm.hidden) chatInput.value = ''; }, fade ? 820 : 320);
@@ -487,7 +505,7 @@
   document.addEventListener('mousemove', (e) => {
     const uiHit = e.target.closest && e.target.closest('#say, #think, #chat, #chatBtn');
     const hitPet = onPet(e);
-    setIgnore(!(uiHit || hitPet || down));
+    setIgnore(!(uiHit || hitPet || down || dragScroll));
     if (hitPet && cfg.reactTouch) {
       if (chatForm.hidden && (chatBtn.hidden || chatBtn.classList.contains('leaving'))) animShow(chatBtn);
       clearTimeout(chatBtnTimer); chatBtnTimer = setTimeout(() => animHide(chatBtn, 'leaving', 200), 2200);
@@ -575,6 +593,8 @@
     if (flips >= 6 && path > 2400 && t > dizzyUntil) { dizzyUntil = t + 12000; mHist = []; stopWalk(); play('dizzy', 2800, 60, line('dizzy')); }
   });
   api.onActivity(activity);
+  // 玩家有输入时，打断低优先级的闲置小动作（看书、坐凳子等），马上回应打字 / 点击
+  const interruptIdle = () => { if (now() < cur.until && cur.pri <= 12) cur.until = 0; };
   let clickTimes = [], lastSquish = 0, frenzyCd = 0;
   api.onClick(() => {
     activity();
@@ -582,23 +602,23 @@
     const t = now();
     clickTimes.push(t); clickTimes = clickTimes.filter((k) => t - k < 2500);
     if (t - lastSquish > 220 && !walking) { lastSquish = t; replay('squish'); }
-    if (clickTimes.length >= 2) { stopWalk(); clickingUntil = t + 1600; }
+    if (clickTimes.length >= 2) { stopWalk(); interruptIdle(); clickingUntil = t + 1600; }
     if (clickTimes.length >= 10 && t > frenzyCd) { frenzyCd = t + 60000; say(line('clickFrenzy'), 2600); }
   });
   let bsCount = 0, bsStage = 0, comboCd = 0, altTabs = [], undos = [];
   api.onKb((ev) => {
     activity();
-    if (!cfg.reactKeyboard || document.activeElement === chatInput) return;
+    if (!cfg.reactKeyboard || (document.hasFocus() && document.activeElement === chatInput)) return;   // 正在对话框里打字时不重复反应
     const t = now();
     if (ev.type === 'key') {
-      stopWalk();
+      stopWalk(); interruptIdle();
       lastKey = t; bsCount = 0; bsStage = 0;
       keyTimes.push(t); keyTimes = keyTimes.filter((k) => t - k < 60000);
       const last5 = keyTimes.filter((k) => t - k < 5000).length;
       if (last5 > 30 && t > rushUntil + 60000) { rushUntil = t + 6000; say(line('rush'), 2500); }
       else if (last5 > 30) rushUntil = Math.max(rushUntil, t + 1500);
     } else if (ev.type === 'backspace') {
-      stopWalk();
+      stopWalk(); interruptIdle();
       lastKey = t; bsCount++;
       if (bsCount >= 30 && bsStage < 2) { bsStage = 2; play('sob', 3200, 35, line('bigDelete')); }
       else if (bsCount >= 8 && bsStage < 1) { bsStage = 1; play('backspace', 2600, 30, line('backspace')); }
@@ -642,8 +662,8 @@
     const h = new Date().getHours(), late = h >= 22 || h < 7;
     const wc = weather && weather.cond;
     const pool = [
-      ['walk', cfg.wander && (!cfg.gravity || grounded()) ? 4 : 0], ['look', 1.5], ['hum', 1.5], ['sit', 2], ['read', 2], ['water', 1.2],
-      ['game', 1.2], ['music', 1.5], ['stretch', 1], ['drink', 1], ['yawn', late ? 2.5 : 0.4], ['sneeze', wc === 'cold' ? 1.5 : 0.4],
+      ['walk', cfg.wander && (!cfg.gravity || grounded()) ? 7 : 0], ['look', 1.5], ['hum', 1.5], ['sit', 1.2], ['read', 1.2], ['water', 0.8],
+      ['game', 0.8], ['music', 1], ['stretch', 1], ['drink', 1], ['yawn', late ? 2.5 : 0.4], ['sneeze', wc === 'cold' ? 1.5 : 0.4],
       ['smug', 0.3], ['bleh', 0.3],
       ['umbrella', wc === 'rain' || wc === 'snow' ? 4 : 0], ['fan', wc === 'hot' ? 4 : 0], ['scarf', wc === 'cold' || wc === 'snow' ? 4 : 0]
     ].filter(([k, w]) => w > 0 && (k === 'walk' || has(k)));
@@ -652,7 +672,7 @@
     if (act === 'walk') { if (startWalk()) return; act = 'look'; }
     if (['game', 'music', 'read'].includes(act)) api.interact('play');
     const weatherLine = { umbrella: 'rain', fan: 'hot', scarf: 'cold' }[act];
-    play(act, LONG_ACTS.includes(act) ? 8000 : 4200, 10, Math.random() < 0.45 ? line(weatherLine || act) : null);
+    play(act, LONG_ACTS.includes(act) ? 6000 : 4200, 10, Math.random() < 0.45 ? line(weatherLine || act) : null);
   }, 1000);
 
   // ---------- 投喂 / 养成事件 / 表演 / 提醒 ----------
@@ -710,6 +730,10 @@
   // ---------- 配置 / 语言 / 素材热更新 ----------
   api.onConfig((c) => { const sz = c.size !== cfg.size; cfg = c; applyLook(); if (sz) { applySize(); setTimeout(refreshScreen, 300); } });
   api.onI18n(({ locale }) => { L = locale; applyLook(); });
+
+  // ---------- 测试入口：冒烟测试读取状态 ----------
+  window.__dbg = () => ({ shown, cur: cur.state, ai, walking: !!walking, ignoring, sleeping, chatOpen: !chatForm.hidden });
+  window.__tryWalk = () => startWalk();
 
   // ---------- 开场 ----------
   show('idle');

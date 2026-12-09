@@ -1,23 +1,8 @@
 // 表情映射：优先用模型给的 [emo:xxx]；标签缺失或不认识时，按回复内容关键词粗映射
 // 返回的是情绪键（happy / cry / …），由 manifest.emotions 再映射到动画状态
 
-const SYNONYMS = {
-  joy: 'happy', joyful: 'happy', excited: 'happy', cheerful: 'happy', glad: 'happy', laugh: 'happy', laughing: 'happy', fun: 'happy',
-  embarrassed: 'shy', blush: 'shy', bashful: 'shy',
-  mad: 'angry', annoyed: 'angry', grumpy: 'angry', tsundere: 'angry',
-  upset: 'sad', sorry: 'sad', lonely: 'sad', down: 'sad',
-  crying: 'cry', sob: 'cry', sobbing: 'cry', tears: 'cry',
-  surprised: 'surprise', amazed: 'surprise', wow: 'surprise',
-  shocked: 'shock', stunned: 'shock', scared: 'shock',
-  sleepy: 'tired', exhausted: 'tired', dazed: 'tired',
-  thinking: 'think', curious: 'think', confused: 'think', pondering: 'think',
-  neutral: 'normal', calm: 'normal', talk: 'normal',
-  affection: 'love', loving: 'love', touched: 'love', grateful: 'love',
-  playful: 'tease', teasing: 'tease', cheeky: 'tease',
-  starving: 'hungry', food: 'hungry',
-  unimpressed: 'speechless', meh: 'speechless', bored: 'speechless',
-  encourage: 'proud', cheer: 'proud', determined: 'proud', confident: 'smug'
-};
+const tags = require('../shared/tags');
+const SYNONYMS = tags.SYNONYMS;
 
 // 顺序即优先级：越“强烈”的情绪越靠前
 const KEYWORDS = [
@@ -39,14 +24,7 @@ const KEYWORDS = [
 ];
 
 const TAG_RE = /\[emo:\s*([a-z_]+)\s*\]/i;
-
-function normalize(tag, known) {
-  if (!tag) return null;
-  const t = tag.toLowerCase();
-  if (known.includes(t)) return t;
-  const s = SYNONYMS[t];
-  return s && known.includes(s) ? s : null;
-}
+const normalize = tags.normalize;
 
 function classify(text) {
   const t = String(text || '');
@@ -56,12 +34,11 @@ function classify(text) {
 
 // text：模型完整回复（可含标签）；known：manifest.emotions 的键
 function resolve(text, known) {
-  const m = String(text || '').match(TAG_RE);
-  const fromTag = m ? normalize(m[1], known) : null;
+  const fromTag = tags.first(text, known);
   if (fromTag) return { emotion: fromTag, source: 'tag' };
-  const clean = String(text || '').replace(/\[(emo|remind):[^\]]*\]/gi, '');
+  const clean = tags.strip(text, known);
   const guess = classify(clean);
   return { emotion: known.includes(guess) ? guess : 'normal', source: 'keyword' };
 }
 
-module.exports = { resolve, classify, normalize, SYNONYMS, KEYWORDS, TAG_RE };
+module.exports = { resolve, classify, normalize, SYNONYMS, KEYWORDS, TAG_RE, first: tags.first, strip: tags.strip, display: tags.display };

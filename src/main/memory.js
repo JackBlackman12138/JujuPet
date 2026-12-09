@@ -19,6 +19,22 @@ const get = () => data || load();
 const save = () => { get(); saver.save(); };
 const flush = () => saver && saver.flush();
 
+// 一次性整理旧记忆：去掉回复里的情绪标签（旧版格式会被模型模仿），旧名字换成新名字
+function tidy(stripFn, oldNames, newName) {
+  const d = get();
+  if (d.tidied >= 1) return false;
+  const rename = (t) => (newName ? oldNames.reduce((acc, o) => acc.split(o).join(newName), t) : t);
+  for (const m of d.history) {
+    if (typeof m.content !== 'string') continue;
+    if (m.role === 'assistant') m.content = stripFn(m.content);
+    m.content = rename(m.content);
+  }
+  d.summary = rename(d.summary || '');
+  d.tidied = 1;
+  save();
+  return true;
+}
+
 function recent(n = 16) { return get().history.slice(-n); }
 
 function push(userText, assistantText) {
@@ -47,4 +63,4 @@ async function maybeSummarize(summarizeFn) {
 
 function clear() { const d = get(); d.summary = ''; d.history = []; save(); }
 
-module.exports = { load, get, save, flush, recent, push, maybeSummarize, clear };
+module.exports = { tidy, load, get, save, flush, recent, push, maybeSummarize, clear };

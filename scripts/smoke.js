@@ -12,8 +12,26 @@ const PORT = 18999;
 
 const server = http.createServer((req, res) => {
   if (!req.url.endsWith('/chat/completions')) { res.setHeader('Content-Type', 'application/json'); res.end('{"data":[{"id":"fake-model"}]}'); return; }
+  let body = '';
+  req.on('data', (c) => (body += c));
+  req.on('end', () => reply(JSON.parse(body || '{}'), res));
+});
+function reply(body, res) {
+  const last = (body.messages || []).filter((m) => m.role === 'user').pop();
+  // 模拟 Kimi 新模型：temperature 只允许 1
+  if (body.temperature !== undefined && body.temperature !== 1 && last && /温度/.test(last.content)) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: 'invalid temperature: only 1 is allowed for this model', type: 'invalid_request_error' } }));
+    return;
+  }
+  if (last && /触发错误/.test(last.content)) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: { message: 'invalid temperature: only 1 is allowed for this model', type: 'invalid_request_error' } }));
+    return;
+  }
   res.writeHead(200, { 'Content-Type': 'text/event-stream' });
-  const chunks = [
+  const tempOk = last && /温度/.test(last.content);   // 模拟 Kimi：不带 emo: 前缀的裸标签
+  const chunks = tempOk ? ['[tease]', '嘿嘿，温度', '没问题啦', '[happy]', '～'].map((t) => ({ content: t })) : [
     ...['主人让我提醒喝水，', '先想想怎么回答', '……好！'].map((t) => ({ reasoning_content: t })),
     ...['[emo:', 'proud]', '交给我吧！', '25 分钟后我会准时喊你喝水～', '[remind:', '25|喝水]'].map((t) => ({ content: t }))
   ];
@@ -22,7 +40,7 @@ const server = http.createServer((req, res) => {
     if (i < chunks.length) res.write('data: ' + JSON.stringify({ choices: [{ delta: chunks[i++] }] }) + '\n\n');
     else { res.write('data: [DONE]\n\n'); res.end(); clearInterval(iv); }
   }, 300);
-});
+}
 
 server.listen(PORT, () => {
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'juju-smoke-'));

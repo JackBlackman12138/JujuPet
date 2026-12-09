@@ -159,3 +159,21 @@ test('store: atomic save with .bak fallback', () => {
   fs.writeFileSync(f, '{broken');
   assert.deepEqual(store.load(f, { a: 0 }), { a: 1 });
 });
+
+const tags = require('../src/shared/tags');
+test('tags: [emo:x], bare [x] and Chinese tags become emoji; unrelated brackets stay', () => {
+  assert.equal(tags.display('[tease]嘿嘿[happy]好', KNOWN), '😜嘿嘿😊好');
+  assert.equal(tags.display('[emo:smug] 哼', KNOWN), '😏 哼');
+  assert.equal(tags.display('[开心]耶', KNOWN), '😊耶');
+  assert.equal(tags.display('见[1]和[链接]', KNOWN), '见[1]和[链接]');
+  assert.equal(tags.display('好的[emo:sm', KNOWN, true), '好的');
+  assert.equal(tags.display('[remind:25|喝水]记下啦', KNOWN), '记下啦');
+  assert.equal(tags.strip('[tease]嘿嘿 [happy] 好', KNOWN), '嘿嘿 好');
+  assert.equal(tags.first('[tease]嘿嘿', KNOWN), 'tease');
+  assert.equal(emotion.resolve('[happy]你好', KNOWN).emotion, 'happy');
+});
+
+test('llm: temperature rule parsed from provider errors', () => {
+  assert.equal(llm.tempRuleFrom('{"error":{"message":"invalid temperature: only 1 is allowed for this model"}}'), 1);
+  assert.equal(llm.tempRuleFrom('temperature not supported'), null);
+});

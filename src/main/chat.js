@@ -7,11 +7,15 @@ const prompt = require('./prompt');
 const providers = require('./providers');
 const reminders = require('./reminders');
 
-const TAG_STRIP = /\[(emo|remind):[^\]]*\]/gi;
 
 function create(deps) {
   const { config, t, manifest, memory, raising, weather, reminderSvc, onRaisingEvents, logger } = deps;
   const knownEmotions = Object.keys(manifest.emotions);
+  // 旧记忆整理：去标签；没自定义名字时，把旧名“柚柚 / Yuyu”换成现在的默认名
+  try {
+    const c0 = config.get(), T0 = t();
+    memory.tidy((x) => emotion.strip(x, knownEmotions), c0.name ? [] : ['柚柚', 'Yuyu'], c0.name ? '' : T0('defaultName'));
+  } catch (e) { logger.warn('memory tidy failed', e.message); }
   let current = null;
 
   function conn() { return providers.connection(config.get(), config.secret('apiKey')); }
@@ -40,6 +44,7 @@ function create(deps) {
     current = ac;
     const id = Date.now();
     const emit = (d) => { if (!sender.isDestroyed()) sender.send('chat:event', { ...d, id }); };
+    emit({ type: 'start' });          // 先发 start：之后任何错误都能被窗口认出来，不会卡在“思考中”
     const T = t();
     const c = config.get();
     const name = c.name || T('defaultName');
@@ -48,7 +53,6 @@ function create(deps) {
     if (kind === 'user') {
       const chk = safety.check(text);
       if (chk.blocked) {
-        emit({ type: 'start' });
         emit({ type: 'emotion', emotion: 'speechless' });
         emit({ type: 'delta', text: T('errors.unsafe', { name }) });
         emit({ type: 'done', text: '' });
@@ -72,7 +76,6 @@ function create(deps) {
       { role: 'user', content: userMsg }
     ];
 
-    emit({ type: 'start' });
     let finalText = '', emoSent = false, useTools = searchOn;
     try {
       for (let round = 0; round < 3; round++) {
@@ -92,8 +95,8 @@ function create(deps) {
               // 3) 表情：标签收齐（或开头已经有足够文字）就先告诉前端
               if (!emoSent) {
                 const lead = roundText.replace(/^\s+/, '');
-                const m = lead.match(emotion.TAG_RE);
-                if (m && lead.startsWith('[')) { emoSent = true; emit({ type: 'emotion', emotion: emotion.normalize(m[1], knownEmotions) || 'normal', source: 'tag' }); }
+                const e = lead.startsWith('[') && lead.includes(']') ? emotion.first(lead.slice(0, lead.indexOf(']') + 1), knownEmotions) : null;
+                if (e) { emoSent = true; emit({ type: 'emotion', emotion: e, source: 'tag' }); }
                 else if (!lead.startsWith('[') || lead.length > 24) emoSent = 'pending';
               }
               emit({ type: 'delta', text: piece });
@@ -140,7 +143,7 @@ function create(deps) {
 
       const items = reminders.parse(finalText);
       if (items.length) { reminderSvc.add(items); emit({ type: 'reminders', items: items.map((r) => ({ text: r.text, at: r.at })) }); }
-      const clean = finalText.replace(TAG_STRIP, '').trim();
+      const clean = emotion.strip(finalText, knownEmotions);
       if (c.memory && clean) {
         memory.push(kind === 'user' ? text : null, clean);
         memory.maybeSummarize(summarize).catch((e) => logger.warn('summarize failed', e.message));

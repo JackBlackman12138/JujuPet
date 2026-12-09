@@ -1,5 +1,36 @@
 // OpenAI 兼容接口的流式调用：解析 SSE，累积正文 / 思考 / 工具调用
-async function request(conn, pathname, { method = 'GET', body, signal, timeout = 60000 } = {}) {
+
+// 有些模型对 temperature 有硬性要求（如 Kimi 新模型只允许 1）。第一次被拒后记住规则，之后自动适配
+const tempRules = new Map();          // `${baseUrl}|${model}` → 数字（固定值）或 null（不传）
+function tempRuleFrom(errText) {
+  const m = String(errText).match(/only\s+([\d.]+)\s+is\s+allowed/i) || String(errText).match(/temperature\D{0,40}must\s+be\s+([\d.]+)/i);
+  return m ? Number(m[1]) : null;
+}
+function withTempRule(conn, body) {
+  if (!body || body.temperature === undefined) return body;
+  const k = `${conn.baseUrl}|${body.model}`;
+  if (!tempRules.has(k)) return body;
+  const v = tempRules.get(k), b = { ...body };
+  if (v === null) delete b.temperature; else b.temperature = v;
+  return b;
+}
+
+async function request(conn, pathname, opts = {}) {
+  try { return await rawRequest(conn, pathname, { ...opts, body: withTempRule(conn, opts.body) }); }
+  catch (e) {
+    const b = opts.body;
+    if (e.status === 400 && b && b.temperature !== undefined && /temperature/i.test(e.body || '')) {
+      const k = `${conn.baseUrl}|${b.model}`;
+      if (!tempRules.has(k)) {
+        tempRules.set(k, tempRuleFrom(e.body));
+        return rawRequest(conn, pathname, { ...opts, body: withTempRule(conn, b) });
+      }
+    }
+    throw e;
+  }
+}
+
+async function rawRequest(conn, pathname, { method = 'GET', body, signal, timeout = 60000 } = {}) {
   if (!conn.baseUrl) throw new Error('NO_BASE');
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(new Error('TIMEOUT')), timeout);
@@ -94,4 +125,4 @@ async function listModels(conn) {
   return { ms: Date.now() - t, models: (j.data || []).map((m) => m.id).filter(Boolean).sort() };
 }
 
-module.exports = { request, splitSSE, mergeChunk, chatStream, chatOnce, listModels };
+module.exports = { request, splitSSE, mergeChunk, chatStream, chatOnce, listModels, tempRuleFrom, _tempRules: tempRules };
