@@ -3,8 +3,8 @@
   "lang": "en",
   "label": "English"
  },
- "defaultName": "Yuyu",
- "persona": "You are {name}, a cheerful chibi girl with a short honey-orange bob and a little orange hair clip who lives on the user's desktop. You're a tiny bit tsundere but very clingy. Speak casually and cutely, call the user \"Master\" occasionally. Keep every reply to 1–3 short sentences, no Markdown. Reply in the user's language.",
+ "defaultName": "Juju",
+ "persona": "You are {name}, a cheerful chibi girl with a short honey-orange bob and a little orange hair clip who lives on the user's desktop. Your name comes from 橘 (jú), the mandarin orange — your favorite fruit. You're a tiny bit tsundere but very clingy. Speak casually and cutely, call the user \"Master\" occasionally. Keep every reply to 1–3 short sentences, no Markdown. Reply in the user's language.",
  "fillers": [
   "{name} is thinking",
   "Hmm… let me think",
@@ -142,7 +142,6 @@
   "tabAI": "AI",
   "tabPersona": "Character",
   "tabInteract": "Behavior",
-  "tabAssets": "Assets",
   "tabAbout": "About",
   "welcome": "Welcome! Pick an AI service and paste your API key, and {name} can chat with you.",
   "provider": "AI service",
@@ -198,22 +197,9 @@
    "kuaile": "ZCOOL KuaiLe (cartoon)",
    "wenkai": "LXGW WenKai (clean)"
   },
-  "assetsAdv": "Advanced: regenerate the character with your own image/video service (OpenAI-compatible /images and /video endpoints).",
-  "genBase": "Generation endpoint",
-  "genKey": "Generation key",
-  "imageModel": "Image model",
-  "videoModel": "Video model",
-  "look": "Appearance prompt (English works best)",
-  "genAll": "Regenerate all assets",
-  "genVideos": "Regenerate animations only",
-  "resetAssets": "Restore built-in assets",
-  "genDone": "All done!",
-  "genFail": "Not finished: {msg}",
-  "resetDone": "Built-in assets restored.",
   "about": "About",
   "version": "Version",
   "privacy": "Privacy",
-  "licenses": "Open source & asset licenses",
   "privacyText": "Keyboard reactions only count key frequency and shortcut combos; nothing you type is read, stored or uploaded. Chats are sent only to the AI service you choose; memory, settings and care data stay on this computer.",
   "aiNotice": "This software contains AI-generated content: the character art and animations were AI-generated, and chat replies are generated live by the model you configure and may be inaccurate.",
   "statusTitle": "{name} · Care",
@@ -243,7 +229,8 @@
   "todayStats": "Today: {chats} messages · {pats} pats · {feeds} snacks · {mins} min together",
   "memoryTitle": "What {name} remembers",
   "effect": "Fullness+{s} Mood+{m} Energy+{e}",
-  "bagEmpty": "Your bag is empty — visit the shop~"
+  "bagEmpty": "Your bag is empty — visit the shop~",
+  "privacyFull": "Full privacy policy"
  },
  "lines": {
   "poke": [

@@ -9,7 +9,7 @@ const on = (ch) => (cb) => {
 const invoke = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
 const fire = (ch) => (...a) => ipcRenderer.send(ch, ...a);
 
-contextBridge.exposeInMainWorld('yuyu', {
+contextBridge.exposeInMainWorld('juju', {
   // 配置 / 语言 / 应用
   getConfig: invoke('config:get'),
   saveConfig: invoke('config:save'),
@@ -25,10 +25,6 @@ contextBridge.exposeInMainWorld('yuyu', {
   screenInfo: invoke('screen:info'),
   weather: invoke('weather:get'),
   onWeather: on('weather:changed'),
-  onAssets: on('assets:changed'),
-  regenerate: invoke('assets:regenerate'),
-  resetAssets: invoke('assets:reset'),
-  onGenProgress: on('gen:progress'),
   // 记忆
   getMemory: invoke('memory:get'),
   clearMemory: invoke('memory:clear'),

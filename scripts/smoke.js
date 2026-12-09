@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yuyu-smoke-'));
+  const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'juju-smoke-'));
   fs.writeFileSync(path.join(userDir, 'config.json'), JSON.stringify({
     cfgVersion: 4, provider: 'custom', baseUrl: `http://127.0.0.1:${PORT}/v1`, chatModel: 'fake-model',
     apiKeyEnc: 'raw:' + Buffer.from('test-key').toString('base64'), searchMode: 'off', weather: false, language: 'zh-CN', proactive: false
@@ -34,7 +34,7 @@ server.listen(PORT, () => {
   const electron = require('electron');
   const args = ['.', '--no-sandbox'];
   if (process.platform === 'linux') args.push('--use-gl=swiftshader', '--enable-unsafe-swiftshader');
-  const child = spawn(electron, args, { cwd: ROOT, stdio: 'inherit', env: { ...process.env, YUYU_SMOKE: OUT, YUYU_USER_DIR: userDir } });
+  const child = spawn(electron, args, { cwd: ROOT, stdio: 'inherit', env: { ...process.env, JUJU_SMOKE: OUT, JUJU_USER_DIR: userDir } });
   const kill = setTimeout(() => { console.error('smoke timeout'); child.kill(); }, 90000);
   child.on('exit', (code) => {
     clearTimeout(kill); server.close();

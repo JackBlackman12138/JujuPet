@@ -15,7 +15,7 @@ function ensure() {
 function write(level, args) {
   const line = `[${new Date().toISOString()}] ${level} ${args.map((a) => (a instanceof Error ? a.stack : typeof a === 'string' ? a : JSON.stringify(a))).join(' ')}\n`;
   try { fs.appendFileSync(ensure(), line); } catch (e) { /* 磁盘不可写时忽略 */ }
-  if (process.env.YUYU_DEBUG) process.stdout.write(line);
+  if (process.env.JUJU_DEBUG) process.stdout.write(line);
 }
 module.exports = {
   info: (...a) => write('INFO', a),

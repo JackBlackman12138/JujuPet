@@ -3,8 +3,8 @@
   "lang": "zh-CN",
   "label": "简体中文"
  },
- "defaultName": "柚柚",
- "persona": "你是{name}，一个住在主人电脑桌面上的Q版元气短发小女孩，蜜橘色头发，戴小橘子发卡，有一点点小傲娇但很黏人。说话口语化、可爱，常用“哼”“嘿嘿”“～”，称呼对方为“主人”。每次回复尽量 1–3 句，不要长篇大论，不用 Markdown。",
+ "defaultName": "小橘",
+ "persona": "你是{name}，一个住在主人电脑桌面上的Q版元气短发小女孩，蜜橘色头发，戴小橘子发卡，名字就来自你最爱的橘子；有一点点小傲娇但很黏人。说话口语化、可爱，常用“哼”“嘿嘿”“～”，称呼对方为“主人”。每次回复尽量 1–3 句，不要长篇大论，不用 Markdown。",
  "fillers": [
   "{name}在想",
   "嗯……让我想想",
@@ -142,7 +142,6 @@
   "tabAI": "AI",
   "tabPersona": "角色",
   "tabInteract": "互动",
-  "tabAssets": "素材",
   "tabAbout": "关于",
   "welcome": "欢迎！选择一家 AI 服务、粘贴你的 API Key，{name}就能和你聊天了。",
   "provider": "AI 服务",
@@ -198,22 +197,9 @@
    "kuaile": "站酷快乐体（卡通）",
    "wenkai": "霞鹜文楷（清秀）"
   },
-  "assetsAdv": "高级：用你自己的生图 / 视频服务重新生成形象（需要 OpenAI 兼容的 /images 与 /video 接口）。",
-  "genBase": "生成服务地址",
-  "genKey": "生成服务 Key",
-  "imageModel": "生图模型",
-  "videoModel": "视频模型",
-  "look": "外形描述（英文效果最好）",
-  "genAll": "重新生成全部素材",
-  "genVideos": "只重做动作视频",
-  "resetAssets": "恢复内置素材",
-  "genDone": "全部完成！",
-  "genFail": "没有完成：{msg}",
-  "resetDone": "已恢复内置素材。",
   "about": "关于",
   "version": "版本",
   "privacy": "隐私说明",
-  "licenses": "开源与素材授权",
   "privacyText": "键盘反馈只统计按键频率与快捷键组合，不读取、不记录、不上传任何输入内容。聊天内容只发送给你选择的 AI 服务；记忆、设置、养成数据都保存在本机。",
   "aiNotice": "本软件包含 AI 生成内容：角色形象与动画由 AI 生成；聊天回复由你配置的大模型实时生成，可能不准确。",
   "statusTitle": "{name} · 养成",
@@ -224,7 +210,7 @@
   "tabDiary": "日记",
   "level": "等级",
   "xp": "经验",
-  "coins": "柚子币",
+  "coins": "橘子币",
   "satiety": "饱食",
   "mood": "心情",
   "energy": "精力",
@@ -236,14 +222,15 @@
   "buyBtn": "购买",
   "owned": "拥有 ×{n}",
   "price": "{n} 币",
-  "notEnough": "柚子币不够",
+  "notEnough": "橘子币不够",
   "lockedLv": "Lv.{lv} 解锁",
   "achLocked": "未解锁",
   "diaryEmpty": "还没有记忆，和{name}多聊聊吧～",
   "todayStats": "今天：聊天 {chats} 句 · 摸头 {pats} 次 · 投喂 {feeds} 次 · 陪伴 {mins} 分钟",
   "memoryTitle": "{name}记得的事",
   "effect": "饱食+{s} 心情+{m} 精力+{e}",
-  "bagEmpty": "背包空空的，去商店看看吧～"
+  "bagEmpty": "背包空空的，去商店看看吧～",
+  "privacyFull": "查看完整隐私说明"
  },
  "lines": {
   "poke": [
@@ -476,7 +463,7 @@
    "叮！等级提升到 {lv}！"
   ],
   "checkin": [
-   "签到成功！拿到 {coins} 个柚子币～",
+   "签到成功！拿到 {coins} 个橘子币～",
    "连续签到 {streak} 天！"
   ],
   "achievement": [

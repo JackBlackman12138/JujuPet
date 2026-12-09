@@ -1,7 +1,7 @@
 import json, os, sys, urllib.request, glob, re
-BASE = os.environ.get("YUYU_GEN_BASE", "").rstrip("/")  # 例如 https://your-api.example.com/v1
-key = os.environ.get("YUYU_GEN_KEY", "")
-if not BASE or not key: sys.exit("set YUYU_GEN_BASE and YUYU_GEN_KEY")
+BASE = os.environ.get("JUJU_GEN_BASE", "").rstrip("/")  # 例如 https://your-api.example.com/v1
+key = os.environ.get("JUJU_GEN_KEY", "")
+if not BASE or not key: sys.exit("set JUJU_GEN_BASE and JUJU_GEN_KEY")
 H = {"Authorization": "Bearer " + key}
 d = sys.argv[1]
 for log in sorted(glob.glob(os.path.join(d, "*.log"))):

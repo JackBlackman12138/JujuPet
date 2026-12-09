@@ -1,8 +1,8 @@
 import json, sys, base64, urllib.request, os, time
 # usage: gen_image.py model out.png prompt_file [size] [ref1.png ref2.png ...]
-BASE = os.environ.get("YUYU_GEN_BASE", "").rstrip("/")  # 例如 https://your-api.example.com/v1
-key = os.environ.get("YUYU_GEN_KEY", "")
-if not BASE or not key: sys.exit("set YUYU_GEN_BASE and YUYU_GEN_KEY")
+BASE = os.environ.get("JUJU_GEN_BASE", "").rstrip("/")  # 例如 https://your-api.example.com/v1
+key = os.environ.get("JUJU_GEN_KEY", "")
+if not BASE or not key: sys.exit("set JUJU_GEN_BASE and JUJU_GEN_KEY")
 model, out, pf = sys.argv[1], sys.argv[2], sys.argv[3]
 size = sys.argv[4] if len(sys.argv) > 4 else "1024x1024"
 refs = sys.argv[5:]

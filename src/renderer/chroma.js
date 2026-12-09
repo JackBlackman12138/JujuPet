@@ -4,7 +4,7 @@
   const VS = `attribute vec2 p; varying vec2 uv;
     void main(){ uv = vec2((p.x+1.0)*0.5, 1.0-(p.y+1.0)*0.5); gl_Position = vec4(p,0.0,1.0); }`;
   const FS = `precision mediump float; varying vec2 uv;
-    uniform sampler2D texA, texB; uniform vec2 keyA, keyB; uniform float mixT, fracA, fracB;
+    uniform sampler2D texA, texB; uniform vec2 keyA, keyB; uniform float mixT, fracA, fracB, rawA, rawB;
     vec2 cc(vec3 c){ return vec2(-0.169*c.r-0.331*c.g+0.5*c.b, 0.5*c.r-0.419*c.g-0.081*c.b); }
     // frac = 该素材在画布里占的高度比例；素材统一贴底对齐（方形素材下方对齐，竖版素材头顶有余量）
     vec4 keyed(sampler2D tx, vec2 kc, float frac){
@@ -18,12 +18,17 @@
       if (c.g > m) c.g = mix(c.g, m, max(spill, 1.0 - a));
       return vec4(c * a, a);              // 预乘
     }
+    // raw = 已经抠好图的快照（过渡被打断时，把屏幕上的混合画面存下来接着过渡）
+    vec4 src(sampler2D tx, vec2 kc, float frac, float raw){
+      if (raw > 0.5) { vec4 c = texture2D(tx, uv); return vec4(c.rgb * c.a, c.a); }
+      return keyed(tx, kc, frac);
+    }
     void main(){
-      vec4 A = keyed(texA, keyA, fracA);
-      gl_FragColor = mixT > 0.0 ? mix(A, keyed(texB, keyB, fracB), mixT) : A;
+      vec4 A = src(texA, keyA, fracA, rawA);
+      gl_FragColor = mixT > 0.0 ? mix(A, src(texB, keyB, fracB, rawB), mixT) : A;
     }`;
 
-  const isReady = (el) => !!el && (el.tagName === 'VIDEO' ? el.readyState >= 2 && !el.seeking : el.complete && el.naturalWidth > 0);
+  const isReady = (el) => !!el && (el.tagName === 'VIDEO' ? el.readyState >= 2 && !el.seeking : el.tagName === 'CANVAS' ? el.width > 0 : el.complete && el.naturalWidth > 0);
 
   class ChromaStage {
     constructor(canvas) {
@@ -49,6 +54,8 @@
       this.uKey = [gl.getUniformLocation(pr, 'keyA'), gl.getUniformLocation(pr, 'keyB')];
       this.uMix = gl.getUniformLocation(pr, 'mixT');
       this.uFrac = [gl.getUniformLocation(pr, 'fracA'), gl.getUniformLocation(pr, 'fracB')];
+      this.uRaw = [gl.getUniformLocation(pr, 'rawA'), gl.getUniformLocation(pr, 'rawB')];
+      this.snap = document.createElement('canvas');
       this.keys = new WeakMap();
       this.sampler = document.createElement('canvas'); this.sampler.width = this.sampler.height = 16;
     }
@@ -76,6 +83,14 @@
     upload(i, el) {
       const gl = this.gl;
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex[i]);
+      if (el.tagName === 'CANVAS') {                 // 快照：直接用它的透明度，不抠像
+        if (el._uploaded) { gl.uniform1f(this.uRaw[i], 1); return; }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el);
+        el._uploaded = true;
+        gl.uniform1f(this.uRaw[i], 1); gl.uniform1f(this.uFrac[i], 1);
+        return;
+      }
+      gl.uniform1f(this.uRaw[i], 0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, el);
       const k = this.keyFor(el); gl.uniform2f(this.uKey[i], k[0], k[1]);
       const w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight;
@@ -93,6 +108,16 @@
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    // 把当前屏幕上的画面（可能是两段动画的混合）存成快照，作为下一次过渡的起点
+    snapshot() {
+      const c = this.snap;
+      if (c.width !== this.canvas.width || c.height !== this.canvas.height) { c.width = this.canvas.width; c.height = this.canvas.height; }
+      const x = c.getContext('2d');
+      x.clearRect(0, 0, c.width, c.height);
+      x.drawImage(this.canvas, 0, 0);
+      c._uploaded = false;
+      return c;
     }
     alphaAt(x, y) {
       const gl = this.gl, px = new Uint8Array(4);

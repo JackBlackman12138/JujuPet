@@ -1,6 +1,6 @@
 # Privacy
 
-Yuyu is a desktop pet that runs locally. We (the developer) **run no servers and collect none of your data**.
+Juju is a desktop pet that runs locally. We (the developer) **run no servers and collect none of your data**.
 
 ## Data stored on your computer
 

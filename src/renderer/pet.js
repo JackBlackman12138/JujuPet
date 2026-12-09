@@ -1,9 +1,9 @@
-// 柚柚 · 桌宠渲染进程：状态机 + 键鼠反馈 + 溜达/重力 + 气泡对话 + 养成/天气联动
+// 小橘 · 桌宠渲染进程：状态机 + 键鼠反馈 + 溜达/重力 + 气泡对话 + 养成/天气联动
 (async function () {
   const $ = (s) => document.querySelector(s);
-  const api = window.yuyu;
+  const api = window.juju;
   let cfg = await api.getConfig();
-  let assets = await api.getAssets();
+  const assets = await api.getAssets();
   const M = await api.getManifest();
   let L = (await api.i18n()).locale;
   let rs = await api.raising();
@@ -43,7 +43,7 @@
     if (media[state]) return media[state];
     const a = assets[state] || {};
     let el;
-    if (a.mp4) { el = document.createElement('video'); el.src = a.mp4; el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto'; }
+    if (a.mp4) { el = document.createElement('video'); el.src = a.mp4; el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto'; watchFrames(el); }
     else if (a.png) { el = new Image(); el.src = a.png; }
     else if (state !== 'idle') return mediaFor('idle');
     else return null;
@@ -60,10 +60,36 @@
   // curEl 当前画面，nextEl 正在淡入的画面；新画面真正解码出帧后才开始过渡
   let shown = null, curEl = null, nextEl = null, blendT0 = 0, blendDur = 140, pendingToken = 0;
   const pauseIfIdle = (el) => { if (el && el.tagName === 'VIDEO' && el !== curEl && el !== nextEl) el.pause(); };
+  // 只在视频真正出新帧时重画：任何刷新率的显示器上都是精确的 60fps（视频本身是 60fps），
+  // 也不会在 144Hz 屏上被节流成 48fps，或者每帧白白上传重复的纹理
+  let dirty = true;
+  function watchFrames(el) {
+    if (!el.requestVideoFrameCallback) { el.addEventListener('timeupdate', () => (dirty = true)); return; }
+    const cb = () => { if (el === curEl || el === nextEl) dirty = true; el.requestVideoFrameCallback(cb); };
+    el.requestVideoFrameCallback(cb);
+  }
+  const hasRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  let drawnW = 0;
+  window.__curMedia = () => curEl;   // 冒烟测试用来测帧率
+  // 表情切换：两段画面在 shader 里交叉淡化。过渡途中又要切换时，先把屏幕上的混合画面存成快照，
+  // 从快照继续淡到新画面——任何时候打断都不会“跳一下”
+  const BLEND_MS = 240;
+  const blendProgress = () => (nextEl ? Math.min(1, (performance.now() - blendT0) / blendDur) : 0);
   function beginBlend(el, dur) {
-    if (el === curEl) { if (nextEl) { const n = nextEl; nextEl = null; pauseIfIdle(n); } return; }
-    if (!curEl || !ChromaStage.ready(curEl)) { const old = curEl; curEl = el; nextEl = null; pauseIfIdle(old); return; }
-    if (nextEl) { const old = curEl; curEl = nextEl; nextEl = null; pauseIfIdle(old); }
+    dirty = true;
+    if (nextEl) {
+      if (el === nextEl) return;                              // 已经在往它过渡
+      if (blendProgress() > 0.02) {
+        const was = [curEl, nextEl];
+        curEl = stage.snapshot(); nextEl = el;
+        blendT0 = performance.now(); blendDur = dur;
+        was.forEach(pauseIfIdle);
+        return;
+      }
+      const n = nextEl; nextEl = null; pauseIfIdle(n);        // 刚开始就被打断：直接换目标
+    }
+    if (el === curEl) return;
+    if (!curEl || !ChromaStage.ready(curEl)) { const old = curEl; curEl = el; pauseIfIdle(old); return; }
     nextEl = el; blendT0 = performance.now(); blendDur = dur;
   }
   function show(state, loop, opts = {}) {
@@ -73,7 +99,7 @@
     if (shown === state) { if (el.tagName === 'VIDEO' && el.loop && el.paused) el.play().catch(() => {}); return; }
     shown = state;
     const token = ++pendingToken;
-    if (el === curEl || el === nextEl) { beginBlend(el, 0); return; }
+    if (el === curEl || el === nextEl) { beginBlend(el, opts.dur || BLEND_MS); return; }
     if (el.tagName === 'VIDEO') {
       try { el.currentTime = opts.time != null ? opts.time : 0; } catch (e) { /* 还没加载 */ }
       const p = el.play(); if (p) p.catch(() => {});
@@ -81,22 +107,24 @@
     const t0 = now();
     (function wait() {
       if (token !== pendingToken) return;
-      if (ChromaStage.ready(el) || now() - t0 > 1500) beginBlend(el, opts.dur || 140);
+      if (ChromaStage.ready(el) || now() - t0 > 1500) beginBlend(el, opts.dur || BLEND_MS);
       else requestAnimationFrame(wait);
     })();
   }
-  // 渲染循环：最多 60fps；窗口隐藏时暂停，省电
-  let lastDraw = 0;
-  (function loop(ts) {
+  // 渲染循环：跟随显示器刷新；有新视频帧或正在做表情过渡时才画，窗口隐藏时暂停
+  (function loop() {
     requestAnimationFrame(loop);
-    if (document.hidden || ts - lastDraw < 15) return;
-    lastDraw = ts;
+    if (document.hidden) return;
+    if (stage.canvas.width !== drawnW) { drawnW = stage.canvas.width; dirty = true; }   // 改尺寸会清空画布
+    if (!dirty && !nextEl && hasRVFC) return;
+    dirty = false;
+    window.__draws = (window.__draws || 0) + 1;
     let t = 0;
     if (nextEl) {
       t = (performance.now() - blendT0) / blendDur;
       if (t >= 1) { const old = curEl; curEl = nextEl; nextEl = null; t = 0; pauseIfIdle(old); }
     }
-    stage.draw(curEl, nextEl, t * t * (3 - 2 * t));
+    stage.draw(curEl, nextEl, t * t * t * (t * (6 * t - 15) + 10));   // smootherstep：起止都更柔
   })(0);
   document.addEventListener('visibilitychange', () => {
     for (const el of [curEl, nextEl]) if (el && el.tagName === 'VIDEO') { if (document.hidden) el.pause(); else el.play().catch(() => {}); }
@@ -119,7 +147,18 @@
     if (!has(state) && state !== 'idle') state = 'idle';
     if (now() < cur.until && pri < cur.pri) return false;
     if (ONCE.has(state)) ms = clipMs(state);
-    if (shown === state && ONCE.has(state)) { const el = mediaFor(state); if (el && el.tagName === 'VIDEO') { try { el.currentTime = 0; } catch (e) { /* 忽略 */ } el.play().catch(() => {}); } }
+    // 同一个单次动作再来一遍：先拍快照，再从头播放并淡入，避免倒带“跳帧”
+    if (shown === state && ONCE.has(state)) {
+      const el = mediaFor(state);
+      if (el && el.tagName === 'VIDEO') {
+        if (el === curEl && !nextEl && ChromaStage.ready(el)) { curEl = stage.snapshot(); nextEl = el; blendT0 = performance.now(); blendDur = 200; dirty = true; }
+        try { el.currentTime = 0; } catch (e) { /* 忽略 */ }
+        el.play().catch(() => {});
+      }
+    }
+    if (state !== cur.state && pri >= 30 && !dragging && !walking && !falling) {
+      const lay = stage.canvas; lay.classList.remove('swap'); void lay.offsetWidth; lay.classList.add('swap');
+    }
     cur = { state, pri, until: now() + ms };
     show(state);
     if (text) say(text);
@@ -402,6 +441,7 @@
     show('walk');
     if (Math.random() < 0.3) say(line('walk'));
     let x = x0, last = performance.now(), lastReal = x0, stuckSince = 0;
+    const walkT0 = last;
     const y = window.screenY;
     (function step(t) {
       if (!walking) return;
@@ -409,7 +449,8 @@
       if (Math.abs(window.screenX - lastReal) < 1) { if (!stuckSince) stuckSince = t; else if (t - stuckSince > 600) { stopWalk(); cur.until = 0; return; } }
       else { lastReal = window.screenX; stuckSince = 0; }
       const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
-      x += dir * 62 * dt;
+      const ramp = Math.min(1, (t - walkT0) / 350) * Math.min(1, Math.max(0.3, Math.abs(goal - x) / 45));   // 起步加速、到点减速
+      x += dir * 62 * ramp * dt;
       if ((dir > 0 && x >= goal) || (dir < 0 && x <= goal)) {
         moveTo(Math.round(goal), y); stopWalk(); cur.until = 0;
         if (goal <= minX + 1 || goal >= maxX - 1) say(line('edge'));
@@ -669,13 +710,6 @@
   // ---------- 配置 / 语言 / 素材热更新 ----------
   api.onConfig((c) => { const sz = c.size !== cfg.size; cfg = c; applyLook(); if (sz) { applySize(); setTimeout(refreshScreen, 300); } });
   api.onI18n(({ locale }) => { L = locale; applyLook(); });
-  api.onAssets((a) => {
-    assets = a;
-    const keep = curEl;
-    for (const k in media) { if (media[k] !== keep && media[k].pause) media[k].pause(); delete media[k]; }
-    nextEl = null;
-    const s = shown; shown = null; show(s || 'idle');
-  });
 
   // ---------- 开场 ----------
   show('idle');

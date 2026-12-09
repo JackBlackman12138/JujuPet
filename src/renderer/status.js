@@ -1,5 +1,5 @@
 (async function () {
-  const api = window.yuyu;
+  const api = window.juju;
   const $ = (id) => document.getElementById(id);
   const { t } = I18N;
   const cfg = await api.getConfig();

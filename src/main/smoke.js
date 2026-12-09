@@ -1,4 +1,4 @@
-// 冒烟测试：YUYU_SMOKE=<输出目录> 时由 index.js 调用
+// 冒烟测试：JUJU_SMOKE=<输出目录> 时由 index.js 调用
 // 依次截图：待机 → 打开对话框并发一句话（思考/回答气泡）→ 投喂 → 设置窗口 → 养成窗口，最后写 report.json 并退出
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +27,36 @@ async function run({ app, pet, openAux, raising, send, dir }) {
     p.webContents.on('render-process-gone', (e, d) => { report.ok = false; report.console.push({ win: 'pet', crash: d.reason }); });
     await wait(3500);
     report.shots.push(await shot(p, path.join(dir, '01_idle.png'))); step('idle');
+    // 帧率：2 秒内视频实际呈现的帧数 vs 画布重画次数
+    report.fps = await p.webContents.executeJavaScript(`new Promise((res) => {
+      const c = window.__curMedia && window.__curMedia(); const v = c && c.tagName === 'VIDEO' ? c : null;
+      let frames = 0; const d0 = window.__draws || 0;
+      if (v && v.requestVideoFrameCallback) { const cb = () => { frames++; v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); }
+      setTimeout(() => res({ videoFps: frames / 2, drawFps: ((window.__draws || 0) - d0) / 2, playing: !!v }), 2000);
+    })`).catch((e) => ({ error: String(e) }));
+    step('fps ' + JSON.stringify(report.fps));
+    // 过渡：120ms 内连续打断三次，逐帧记录轮廓（alpha）变化；“跳一下”会表现为某一帧占了大部分变化
+    const probe = p.webContents.executeJavaScript(`new Promise((res) => {
+      const c = document.getElementById('layerA'), s = document.createElement('canvas'); s.width = 48; s.height = 64;
+      const x = s.getContext('2d', { willReadFrequently: true });
+      let prev = null, first = null, last = null; const diffs = []; const t0 = performance.now();
+      (function grab() {
+        x.clearRect(0, 0, 48, 64); x.drawImage(c, 0, 0, 48, 64);
+        const d = x.getImageData(0, 0, 48, 64).data;
+        if (!first) first = d.slice();
+        if (prev) { let v = 0; for (let i = 3; i < d.length; i += 4) v += Math.abs(d[i] - prev[i]); diffs.push(v / (d.length / 4)); }
+        prev = d.slice(); last = d;
+        if (performance.now() - t0 < 1800) requestAnimationFrame(grab);
+        else { const sum = diffs.reduce((a, b) => a + b, 0); res({ frames: diffs.length, maxStep: Math.max(...diffs), total: sum, maxShare: Math.max(...diffs) / (sum || 1) }); }
+      })();
+    })`);
+    await wait(150);
+    send(p, 'pet:perform', 'happy'); await wait(120);
+    send(p, 'pet:perform', 'angry'); await wait(120);
+    send(p, 'pet:perform', 'sad');
+    report.transition = await probe.catch((e) => ({ error: String(e) }));
+    step('transition ' + JSON.stringify(report.transition));
+    report.shots.push(await shot(p, path.join(dir, '01b_after_interrupts.png')));
 
     send(p, 'pet:openChat');
     await wait(900);

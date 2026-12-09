@@ -1,7 +1,7 @@
 // 打包：node scripts/pack.js <win32|darwin> [--share]
-//   win32 → out/YuyuPet-win32-x64
-//   darwin → out/YuyuPet-darwin-<arch>（未签名；正式发布需要在 Mac 上用 Apple Developer 证书签名 + 公证）
-//   --share → 额外做密钥扫描，并打成 out/YuyuPet-share.zip
+//   win32 → out/JujuPet-win32-x64
+//   darwin → out/JujuPet-darwin-<arch>（未签名；正式发布需要在 Mac 上用 Apple Developer 证书签名 + 公证）
+//   --share → 额外做密钥扫描，并打成 out/JujuPet-share.zip
 // 国内网络下载 Electron 慢可设置 ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
 const path = require('path');
 const fs = require('fs');
@@ -32,10 +32,10 @@ function hasWine() { try { execFileSync('wine', ['--version'], { stdio: 'ignore'
     asar: false,   // 视频要支持随机 seek，放 asar 里不稳定；原生模块 uiohook 也免得解包
     // 交叉打 Windows 包时改图标 / 版本信息需要 wine（rcedit），没有就跳过
     icon: platform === 'darwin' ? path.join(ROOT, 'assets', 'icon.icns') : canRcedit ? path.join(ROOT, 'assets', 'icon.ico') : undefined,
-    appBundleId: 'com.yuyupet.app',
+    appBundleId: 'com.jujupet.app',
     appCategoryType: 'public.app-category.entertainment',
-    extendInfo: platform === 'darwin' ? { LSUIElement: true, NSAccessibilityUsageDescription: 'Yuyu reacts when you type or click (event types only — never key contents).' } : undefined,
-    win32metadata: canRcedit ? { CompanyName: 'YuyuPet', ProductName: 'YuyuPet', FileDescription: 'Yuyu desktop pet' } : undefined,
+    extendInfo: platform === 'darwin' ? { LSUIElement: true, NSAccessibilityUsageDescription: 'Juju reacts when you type or click (event types only — never key contents).' } : undefined,
+    win32metadata: canRcedit ? { CompanyName: 'JujuPet', ProductName: 'JujuPet', FileDescription: 'Juju desktop pet' } : undefined,
     ignore: [/^\/(out|test|tools|scripts|art|build|docs\/drafts|\.git|\.github)(\/|$)/, /^\/node_modules\/\.bin/, /\.(log|zip|tar)$/, /(^|\/)(API_?KEY|AIGC_API)[^/]*\.txt$/i, /(^|\/)\.env$/]
   });
   console.log('packed:', outs.join(', '));

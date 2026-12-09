@@ -18,7 +18,6 @@
   <button role="tab" data-tab="ai" class="on" data-i18n="ui.tabAI"></button>
   <button role="tab" data-tab="persona" data-i18n="ui.tabPersona"></button>
   <button role="tab" data-tab="interact" data-i18n="ui.tabInteract"></button>
-  <button role="tab" data-tab="assets" data-i18n="ui.tabAssets"></button>
   <button role="tab" data-tab="about" data-i18n="ui.tabAbout"></button>
 </nav>
 
@@ -92,28 +91,12 @@
     <div class="field"><label for="size"><span data-i18n="ui.size"></span> <span id="sizeVal"></span></label><input id="size" type="range" min="130" max="320" step="10"></div>
   </section>
 
-  <section data-panel="assets" hidden>
-    <p class="hint" data-i18n="ui.assetsAdv"></p>
-    <div class="field"><label for="genBaseUrl" data-i18n="ui.genBase"></label><input id="genBaseUrl" type="url"></div>
-    <div class="field"><label for="genKey" data-i18n="ui.genKey"></label><input id="genKey" type="password" autocomplete="off"><p class="hint" id="genKeyHint"></p></div>
-    <div class="row">
-      <div class="field grow"><label for="imageModel" data-i18n="ui.imageModel"></label><input id="imageModel"></div>
-      <div class="field grow"><label for="videoModel" data-i18n="ui.videoModel"></label><input id="videoModel"></div>
-    </div>
-    <div class="field"><label for="look" data-i18n="ui.look"></label><textarea id="look" rows="5"></textarea></div>
-    <div class="row"><button type="button" id="genAll" class="primary grow" data-i18n="ui.genAll"></button></div>
-    <div class="row"><button type="button" id="genVideos" class="ghost grow" data-i18n="ui.genVideos"></button><button type="button" id="resetAssets" class="ghost grow" data-i18n="ui.resetAssets"></button></div>
-    <pre id="genLog" hidden></pre>
-  </section>
 
   <section data-panel="about" hidden>
     <div class="card"><b data-i18n="ui.version"></b> <span id="version"></span></div>
     <div class="card"><b data-i18n="ui.privacy"></b><p data-i18n="ui.privacyText"></p></div>
     <div class="card"><p data-i18n="ui.aiNotice"></p></div>
-    <div class="row">
-      <button type="button" class="ghost grow" id="openPrivacy" data-i18n="ui.privacy"></button>
-      <button type="button" class="ghost grow" id="openLicenses" data-i18n="ui.licenses"></button>
-    </div>
+    <div class="row"><button type="button" class="ghost grow" id="openPrivacy" data-i18n="ui.privacyFull"></button></div>
   </section>
 </main>
 

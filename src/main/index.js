@@ -1,4 +1,4 @@
-// 柚柚 · AI 桌宠 — 主进程入口
+// 小橘 Juju · AI 桌宠 — 主进程入口
 const { app, BrowserWindow, ipcMain, Tray, Menu, screen, nativeImage, globalShortcut, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -26,7 +26,7 @@ const PET_ASPECT = 4 / 3;   // 画布高宽比，与 pet.css 一致
 process.on('uncaughtException', (e) => logger.error('uncaught', e));
 process.on('unhandledRejection', (e) => logger.error('unhandled', e));
 
-// 单实例：第二次打开时只唤起已有的柚柚
+// 单实例：第二次打开时只唤起已有的小橘
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) { app.quit(); }
 
@@ -47,10 +47,8 @@ function assetMap() {
   for (const s of Object.keys(MANIFEST.states)) {
     const entry = { ...MANIFEST.states[s] };
     for (const ext of ['mp4', 'png']) {
-      const u = path.join(paths.userAssets(), `${s}.${ext}`);
       const a = path.join(paths.STATES, `${s}.${ext}`);
-      if (fs.existsSync(u)) entry[ext] = fileUrl(u);
-      else if (fs.existsSync(a)) entry[ext] = fileUrl(a);
+      if (fs.existsSync(a)) entry[ext] = fileUrl(a);
     }
     m[s] = entry;
   }
@@ -311,38 +309,31 @@ function registerIpc() {
     const p = path.join(paths.DOCS, file);
     if (fs.existsSync(p)) shell.openPath(p);
   });
+}
 
-  let generating = false;
-  ipcMain.handle('assets:regenerate', async (e, opts) => {
-    if (generating) return { ok: false, error: 'busy' };
-    generating = true;
-    const sender = e.sender;
-    const log = (msg) => !sender.isDestroyed() && sender.send('gen:progress', msg);
-    try {
-      const c = config.get();
-      await require('./generate').run({
-        baseUrl: providers.cleanBase(c.genBaseUrl), apiKey: config.secret('genKey'), config: c,
-        manifest: MANIFEST, outDir: paths.userAssets(), only: opts && opts.only, log
-      });
-      send(pet, 'assets:changed', assetMap());
-      return { ok: true };
-    } catch (err) { log('ERROR ' + err.message); return { ok: false, error: err.message }; }
-    finally { generating = false; }
-  });
-  ipcMain.handle('assets:reset', () => {
-    try { fs.rmSync(paths.userAssets(), { recursive: true, force: true }); } catch (e) { /* 本来就没有 */ }
-    send(pet, 'assets:changed', assetMap());
-    return true;
-  });
+// 旧版本叫 YuyuPet，数据目录不同：第一次以新名字启动时把设置、记忆和养成进度搬过来
+function migrateUserData() {
+  if (process.env.JUJU_USER_DIR) return;
+  try {
+    const dir = paths.userDir();
+    const old = path.join(app.getPath('appData'), 'YuyuPet');
+    if (fs.existsSync(path.join(dir, 'config.json')) || !fs.existsSync(path.join(old, 'config.json'))) return;
+    fs.mkdirSync(dir, { recursive: true });
+    for (const f of fs.readdirSync(old)) {
+      if (/^(config|memory|raising|state)\.json(\.bak)?$/.test(f)) fs.copyFileSync(path.join(old, f), path.join(dir, f));
+    }
+    logger.info('migrated user data from ' + old);
+  } catch (e) { logger.warn('user data migration failed: ' + e.message); }
 }
 
 // ---------- 启动 ----------
 if (gotLock) {
   app.on('second-instance', () => pet && pet.showInactive());
   app.whenReady().then(() => {
+    migrateUserData();
     config.load(); memory.load(); raising.load();
     applyLanguage();
-    if (process.platform === 'win32') app.setAppUserModelId('com.yuyu.desktoppet');
+    if (process.platform === 'win32') app.setAppUserModelId('com.jujupet.app');
     if (IS_MAC && app.dock) app.dock.hide();
     initServices();
     registerIpc();
@@ -367,7 +358,7 @@ if (gotLock) {
       }
     });
 
-    if (process.env.YUYU_SMOKE) require('./smoke').run({ app, pet: () => pet, openAux, config, memory, raising, send, dir: process.env.YUYU_SMOKE });
+    if (process.env.JUJU_SMOKE) require('./smoke').run({ app, pet: () => pet, openAux, config, memory, raising, send, dir: process.env.JUJU_SMOKE });
     else if (config.isFirstRun() || !config.secret('apiKey')) setTimeout(() => openAux('settings'), 2500);
 
     const toggle = () => { showPet(); send(pet, 'pet:openChat'); };

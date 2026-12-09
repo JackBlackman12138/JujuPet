@@ -1,9 +1,9 @@
 import json, sys, base64, urllib.request, os, time, io
 # usage: seedance.py first.png out.mp4 prompt_file [duration] [last.png]
 from PIL import Image
-BASE = os.environ.get("YUYU_GEN_BASE", "").rstrip("/")  # 例如 https://your-api.example.com/v1
-key = os.environ.get("YUYU_GEN_KEY", "")
-if not BASE or not key: sys.exit("set YUYU_GEN_BASE and YUYU_GEN_KEY")
+BASE = os.environ.get("JUJU_GEN_BASE", "").rstrip("/")  # 例如 https://your-api.example.com/v1
+key = os.environ.get("JUJU_GEN_KEY", "")
+if not BASE or not key: sys.exit("set JUJU_GEN_BASE and JUJU_GEN_KEY")
 first, out, pf = sys.argv[1], sys.argv[2], sys.argv[3]
 dur = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 last = sys.argv[5] if len(sys.argv) > 5 else first

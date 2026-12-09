@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-process.env.YUYU_USER_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'yuyu-test-'));
+process.env.JUJU_USER_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'juju-test-'));
 
 const emotion = require('../src/main/emotion');
 const reminders = require('../src/main/reminders');
@@ -153,7 +153,7 @@ test('raising: level-up and achievements emit events', () => {
 });
 
 test('store: atomic save with .bak fallback', () => {
-  const f = path.join(process.env.YUYU_USER_DIR, 'x.json');
+  const f = path.join(process.env.JUJU_USER_DIR, 'x.json');
   store.save(f, { a: 1 });
   store.save(f, { a: 2 });
   fs.writeFileSync(f, '{broken');

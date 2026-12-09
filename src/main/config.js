@@ -2,7 +2,7 @@
 const store = require('./store');
 const { userFile } = require('./paths');
 
-const CONFIG_VERSION = 4;
+const CONFIG_VERSION = 5;
 
 const DEFAULTS = {
   cfgVersion: CONFIG_VERSION,
@@ -35,13 +35,7 @@ const DEFAULTS = {
   autoStart: false,
   size: 200,
   font: 'yozai',
-  pos: null,
-  // 素材生成（高级）
-  genBaseUrl: '',
-  genKeyEnc: '',
-  imageModel: 'gpt-image-2.5-flare',
-  videoModel: 'doubao-seedance-2.5',
-  look: ''
+  pos: null
 };
 
 let safe = null;
@@ -68,13 +62,13 @@ function migrate(c) {
   if (v < 3) c.font = 'yozai';
   if (v < 4) {
     // v4：引入服务预设。旧版的自定义接口地址迁移为 custom
-    if (c.baseUrl) {
-      c.provider = 'custom';
-      if (!c.genBaseUrl) c.genBaseUrl = c.baseUrl;
-      if (!c.genKeyEnc && c.apiKeyEnc) c.genKeyEnc = c.apiKeyEnc;
-    }
-    if (c.name === '柚柚') c.name = '';          // 空 = 用当前语言的默认名
+    if (c.baseUrl) c.provider = 'custom';
     c.showThinking = !!c.showThinking && c.provider === 'custom';
+  }
+  if (v < 5) {
+    // v5：角色改名为小橘；去掉“自己生成形象”功能，连同其中保存的地址和 Key 一起清除
+    for (const k of ['genBaseUrl', 'genKeyEnc', 'imageModel', 'videoModel', 'look']) delete c[k];
+    if (c.name === '柚柚' || c.name === 'Yuyu') c.name = '';   // 空 = 用当前语言的默认名（小橘 / Juju）
   }
   c.cfgVersion = CONFIG_VERSION;
   return c;
@@ -93,7 +87,7 @@ function load() {
 function get() { return config || load(); }
 function save() { store.save(FILE(), config); }
 
-const SECRET_FIELDS = { apiKey: 'apiKeyEnc', tavilyKey: 'tavilyKeyEnc', genKey: 'genKeyEnc' };
+const SECRET_FIELDS = { apiKey: 'apiKeyEnc', tavilyKey: 'tavilyKeyEnc' };
 
 // 设置窗口提交的修改：明文 Key 只在这里出现一次，立刻加密
 function applyPatch(patch) {
@@ -117,7 +111,6 @@ function publicView() {
   for (const [k, v] of Object.entries(c)) if (!k.endsWith('Enc')) out[k] = v;
   out.hasKey = !!secret('apiKey');
   out.hasTavily = !!secret('tavilyKey');
-  out.hasGenKey = !!secret('genKey');
   return out;
 }
 

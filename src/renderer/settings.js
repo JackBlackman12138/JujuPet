@@ -1,5 +1,5 @@
 (async function () {
-  const api = window.yuyu;
+  const api = window.juju;
   const $ = (id) => document.getElementById(id);
   const { t } = I18N;
   let cfg = await api.getConfig();
@@ -7,10 +7,10 @@
   const info = await api.appInfo();
   I18N.set((await api.i18n()).locale, cfg.name);
 
-  const TEXT = ['baseUrl', 'chatModel', 'city', 'name', 'persona', 'genBaseUrl', 'imageModel', 'videoModel', 'look'];
+  const TEXT = ['baseUrl', 'chatModel', 'city', 'name', 'persona'];
   const SELECT = ['provider', 'searchMode', 'language', 'font'];
   const CHECK = ['showThinking', 'weather', 'memory', 'proactive', 'reactKeyboard', 'reactMouse', 'reactTouch', 'wander', 'gravity', 'idleActions', 'care', 'chime', 'hideFullscreen', 'autoStart'];
-  const SECRET = { apiKey: 'hasKey', tavilyKey: 'hasTavily', genKey: 'hasGenKey' };
+  const SECRET = { apiKey: 'hasKey', tavilyKey: 'hasTavily' };
 
   const prov = (id) => providers.find((p) => p.id === id) || providers[providers.length - 1];
   $('provider').innerHTML = '';
@@ -23,7 +23,6 @@
     $('version').textContent = `${info.version} · ${info.platform}${info.steam ? ' · Steam' : ''}`;
     $('name').placeholder = I18N.locale.defaultName;
     $('persona').placeholder = I18N.fill(I18N.locale.persona);
-    $('look').placeholder = 'Full-body character sheet illustration of an ORIGINAL chibi anime girl…';
     $('welcome').textContent = t('ui.welcome');
     updateProviderHints();
     updateSecretHints();
@@ -41,7 +40,6 @@
     $('keyHint').textContent = cfg.hasKey ? t('ui.keySaved') : t('ui.keyNone');
     $('apiKey').placeholder = cfg.hasKey ? t('ui.keyKeep') : t('ui.keyPaste');
     $('tavilyKey').placeholder = cfg.hasTavily ? t('ui.keyKeep') : 'tvly-…';
-    $('genKeyHint').textContent = cfg.hasGenKey ? t('ui.keySaved') : t('ui.keyNone');
     $('welcome').hidden = !!cfg.hasKey;
   }
   function fill() {
@@ -96,7 +94,6 @@
   $('saveBtn').addEventListener('click', save);
   $('openData').addEventListener('click', () => api.openUserData());
   $('openPrivacy').addEventListener('click', () => api.openDoc(I18N.locale.meta.lang === 'zh-CN' ? 'PRIVACY.md' : 'PRIVACY_EN.md'));
-  $('openLicenses').addEventListener('click', () => api.openDoc('THIRD_PARTY.md'));
 
   $('testBtn').addEventListener('click', async () => {
     const r = $('testResult');
@@ -118,21 +115,6 @@
     $('clearMem').textContent = t('ui.cleared');
     setTimeout(() => ($('clearMem').textContent = t('ui.clearMemory')), 1500);
   });
-
-  const log = $('genLog');
-  api.onGenProgress((m) => { log.hidden = false; log.textContent += m + '\n'; log.scrollTop = log.scrollHeight; });
-  const genBtns = ['genAll', 'genVideos', 'resetAssets'];
-  async function gen(only) {
-    await save();
-    genBtns.forEach((id) => ($(id).disabled = true));
-    log.hidden = false; log.textContent = '';
-    const r = await api.regenerate({ only });
-    log.textContent += (r.ok ? t('ui.genDone') : t('ui.genFail', { msg: r.error })) + '\n';
-    genBtns.forEach((id) => ($(id).disabled = false));
-  }
-  $('genAll').addEventListener('click', () => gen('all'));
-  $('genVideos').addEventListener('click', () => gen('videos'));
-  $('resetAssets').addEventListener('click', async () => { await api.resetAssets(); log.hidden = false; log.textContent = t('ui.resetDone') + '\n'; });
 
   api.onI18n(({ locale }) => { I18N.set(locale, cfg.name); applyTexts(); });
 })();
