@@ -4,28 +4,30 @@
   const VS = `attribute vec2 p; varying vec2 uv;
     void main(){ uv = vec2((p.x+1.0)*0.5, 1.0-(p.y+1.0)*0.5); gl_Position = vec4(p,0.0,1.0); }`;
   const FS = `precision mediump float; varying vec2 uv;
-    uniform sampler2D texA, texB; uniform vec2 keyA, keyB; uniform float mixT, fracA, fracB, rawA, rawB;
+    uniform sampler2D texA, texB; uniform vec2 keyA, keyB; uniform vec3 rgbA, rgbB; uniform float mixT, fracA, fracB, rawA, rawB;
     vec2 cc(vec3 c){ return vec2(-0.169*c.r-0.331*c.g+0.5*c.b, 0.5*c.r-0.419*c.g-0.081*c.b); }
     // frac = 该素材在画布里占的高度比例；素材统一贴底对齐（方形素材下方对齐，竖版素材头顶有余量）
-    vec4 keyed(sampler2D tx, vec2 kc, float frac){
+    vec4 keyed(sampler2D tx, vec2 kc, vec3 krgb, float frac){
       float ty = (uv.y - (1.0 - frac)) / frac;
       if (ty < 0.0) return vec4(0.0);
       vec3 c = texture2D(tx, vec2(uv.x, ty)).rgb;
       float d = distance(cc(c), kc);
       float a = smoothstep(0.13, 0.27, d);
+      // 反混合：半透明像素 = a·前景 + (1-a)·绿幕，把绿幕成分减掉，光晕 / 发丝边缘还原成本来的颜色（不再发灰发绿）
+      if (a > 0.0 && a < 1.0) c = clamp((c - (1.0 - a) * krgb) / max(a, 0.05), 0.0, 1.0);
       float spill = 1.0 - smoothstep(0.20, 0.45, d);
       float m = max(c.r, c.b);
       if (c.g > m) c.g = mix(c.g, m, max(spill, 1.0 - a));
       return vec4(c * a, a);              // 预乘
     }
     // raw = 已经抠好图的快照（过渡被打断时，把屏幕上的混合画面存下来接着过渡）
-    vec4 src(sampler2D tx, vec2 kc, float frac, float raw){
+    vec4 src(sampler2D tx, vec2 kc, vec3 krgb, float frac, float raw){
       if (raw > 0.5) { vec4 c = texture2D(tx, uv); return vec4(c.rgb * c.a, c.a); }
-      return keyed(tx, kc, frac);
+      return keyed(tx, kc, krgb, frac);
     }
     void main(){
-      vec4 A = src(texA, keyA, fracA, rawA);
-      gl_FragColor = mixT > 0.0 ? mix(A, src(texB, keyB, fracB, rawB), mixT) : A;
+      vec4 A = src(texA, keyA, rgbA, fracA, rawA);
+      gl_FragColor = mixT > 0.0 ? mix(A, src(texB, keyB, rgbB, fracB, rawB), mixT) : A;
     }`;
 
   const isReady = (el) => !!el && (el.tagName === 'VIDEO' ? el.readyState >= 2 && !el.seeking : el.tagName === 'CANVAS' ? el.width > 0 : el.complete && el.naturalWidth > 0);
@@ -52,6 +54,7 @@
       gl.uniform1i(gl.getUniformLocation(pr, 'texA'), 0);
       gl.uniform1i(gl.getUniformLocation(pr, 'texB'), 1);
       this.uKey = [gl.getUniformLocation(pr, 'keyA'), gl.getUniformLocation(pr, 'keyB')];
+      this.uRGB = [gl.getUniformLocation(pr, 'rgbA'), gl.getUniformLocation(pr, 'rgbB')];
       this.uMix = gl.getUniformLocation(pr, 'mixT');
       this.uFrac = [gl.getUniformLocation(pr, 'fracA'), gl.getUniformLocation(pr, 'fracB')];
       this.uRaw = [gl.getUniformLocation(pr, 'rawA'), gl.getUniformLocation(pr, 'rawB')];
@@ -76,7 +79,7 @@
         const s = acc.map((v) => v / n / 255);
         if (s[1] > 0.5 && s[1] > s[0] + 0.2 && s[1] > s[2] + 0.2) k = s;
       } catch (e) {}
-      const cc = [-0.169 * k[0] - 0.331 * k[1] + 0.5 * k[2], 0.5 * k[0] - 0.419 * k[1] - 0.081 * k[2]];
+      const cc = [-0.169 * k[0] - 0.331 * k[1] + 0.5 * k[2], 0.5 * k[0] - 0.419 * k[1] - 0.081 * k[2], k[0], k[1], k[2]];
       this.keys.set(el, cc);
       return cc;
     }
@@ -92,7 +95,7 @@
       }
       gl.uniform1f(this.uRaw[i], 0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, el);
-      const k = this.keyFor(el); gl.uniform2f(this.uKey[i], k[0], k[1]);
+      const k = this.keyFor(el); gl.uniform2f(this.uKey[i], k[0], k[1]); gl.uniform3f(this.uRGB[i], k[2], k[3], k[4]);
       const w = el.videoWidth || el.naturalWidth, h = el.videoHeight || el.naturalHeight;
       const frac = Math.min(1, (h / w) / (this.canvas.height / this.canvas.width));
       gl.uniform1f(this.uFrac[i], frac);

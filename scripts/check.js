@@ -57,7 +57,9 @@ const missLines = [...usedLines].filter((k) => !lineKeys.has(k));
 if (missLines.length) fail('lines missing: ' + missLines.join(', ')); else ok(`lines referenced: ${usedLines.size}`);
 
 // 4. 密钥 / 内部地址
-const SECRET = [/sk-[A-Za-z0-9]{20,}/, /tvly-[A-Za-z0-9]{16,}/, /AKIA[0-9A-Z]{16}/];
+// 额外的本地私有规则（不进仓库）：JUJU_SCAN_EXTRA="词1,词2"
+const EXTRA = (process.env.JUJU_SCAN_EXTRA || '').split(',').filter(Boolean).map((w) => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+const SECRET = [/sk-[A-Za-z0-9]{20,}/, /tvly-[A-Za-z0-9]{16,}/, /AKIA[0-9A-Z]{16}/, ...EXTRA];
 const BAD_NAMES = /(^|[\\/])(API_?KEY|AIGC_API)[^\\/]*\.txt$|(^|[\\/])\.env$/i;
 for (const f of files) {
   if (BAD_NAMES.test(f)) fail('secret-looking file: ' + path.relative(ROOT, f));

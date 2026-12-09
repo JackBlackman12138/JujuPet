@@ -17,3 +17,6 @@ steam_appid.txt
 
 # 素材生产的中间产物（很大，只在本机保留）
 art/
+
+# 本地文档
+internal/

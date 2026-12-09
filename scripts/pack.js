@@ -41,7 +41,8 @@ function hasWine() { try { execFileSync('wine', ['--version'], { stdio: 'ignore'
   console.log('packed:', outs.join(', '));
   if (!share) return;
   // 分享包：扫描所有文本文件里的密钥 / 内部地址
-  const bad = [/sk-[A-Za-z0-9]{20,}/, /tvly-[A-Za-z0-9]{16,}/];
+  const extra = (process.env.JUJU_SCAN_EXTRA || '').split(',').filter(Boolean).map((w) => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+  const bad = [/sk-[A-Za-z0-9]{20,}/, /tvly-[A-Za-z0-9]{16,}/, ...extra];   // 本地私有规则用 JUJU_SCAN_EXTRA 传入
   const scan = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
