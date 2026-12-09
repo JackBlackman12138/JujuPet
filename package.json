@@ -1,0 +1,32 @@
+{
+  "name": "yuyu-pet",
+  "productName": "YuyuPet",
+  "version": "1.1.0",
+  "description": "Yuyu · AI desktop pet (柚柚 · AI 智能桌宠)",
+  "main": "src/main/index.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "YuyuPet",
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check.js",
+    "test": "node --test test/*.test.js",
+    "smoke": "node scripts/smoke.js",
+    "pack:win": "node scripts/pack.js win32",
+    "pack:mac": "node scripts/pack.js darwin",
+    "pack:share": "node scripts/pack.js win32 --share"
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.4"
+  },
+  "optionalDependencies": {
+    "steamworks.js": "^0.4.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "33.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

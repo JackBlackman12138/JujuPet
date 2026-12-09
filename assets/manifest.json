@@ -1,0 +1,285 @@
+{
+ "lookPrompt": "Full-body character sheet illustration of an ORIGINAL chibi anime girl mascot named Yuyu, for a desktop pet app. Proportions: super-deformed chibi, about 2.5 heads tall, very large round head, tiny soft body, short stubby arms and legs. Hair: chin-length short bob, honey-orange color (#F39B5B) with slightly darker orange shading, straight fluffy bangs, ONE curly ahoge strand sticking up from the top of the head. Accessory: a small hair clip shaped like a little round orange fruit with one green leaf, on the right side of her bangs. Face: huge sparkling amber-brown eyes with two white highlights each, soft pink blush on both cheeks, tiny happy cat-like smile, very cute and gentle. Outfit: oversized cream-white hoodie that covers her hands slightly, orange drawstrings, a front pocket, small rounded orange shoes. Pose: standing facing the viewer, front view, relaxed and happy, both feet on the ground, whole body visible with margin around it, centered. Style: kawaii mascot sticker style, thick soft dark-brown outlines, flat cel shading with gentle highlights, clean vector-like rendering, high quality, adorable.",
+ "background": "Background: perfectly flat solid pure green (#00FF00) chroma-key background, no shadow on the background, no text, no border, no other objects.",
+ "editPrefix": "Edit the reference image. Keep EXACTLY the same original character: same face, same hair, same accessories, same outfit, same thick outlines and flat cel-shaded kawaii style, same chibi proportions, same size and position in the frame, full body visible, centered. Background must stay perfectly flat solid pure green (#00FF00) with no shadow. Change ONLY her pose and expression: ",
+ "motionTemplate": "The chibi girl on the flat green background: {motion}. Small, subtle, cute looping motion; she stays in the same spot and returns exactly to the starting pose at the end. Camera completely static, no zoom, no pan, no cuts. Background stays perfectly flat pure green. Keep the same character design, outlines and flat cel-shaded kawaii anime style. Seamless loop.",
+ "emotions": {
+  "happy": "happy",
+  "shy": "shy",
+  "angry": "angry",
+  "sad": "sad",
+  "surprise": "surprise",
+  "think": "think",
+  "normal": "talk",
+  "love": "love",
+  "smug": "smug",
+  "speechless": "meh",
+  "cry": "sob",
+  "shock": "shock",
+  "tired": "derp",
+  "tease": "bleh",
+  "hungry": "drool",
+  "proud": "cheer"
+ },
+ "states": {
+  "idle": {
+   "label": "待机",
+   "base": true,
+   "motion": "she idles cutely: gentle breathing, she blinks once, her curly ahoge sways softly, slight happy head tilt"
+  },
+  "typing": {
+   "label": "打字陪伴",
+   "still": "she holds a tiny pastel-orange keyboard in front of her chest and taps it with both hands, focused cheerful face, small open mouth",
+   "motion": "she taps the tiny keyboard rapidly with both hands and nods to the rhythm"
+  },
+  "rush": {
+   "label": "打字冲刺",
+   "still": "she wears a white headband, both fists raised in determination, eyes squeezed into >< shape, wide open shouting smile, two tiny cartoon orange flame puffs behind her",
+   "motion": "she pumps her fists energetically and bounces with determination, little flames flicker behind her",
+   "tall": true
+  },
+  "backspace": {
+   "label": "删除连击",
+   "still": "she covers her eyes with both hands but peeks through her fingers, nervous wavy mouth, a light-blue cartoon sweat drop on her forehead",
+   "motion": "she trembles nervously while peeking through her fingers, the sweat drop wobbles",
+   "once": true
+  },
+  "poke": {
+   "label": "被戳",
+   "still": "puffed-out cheeks pouting, eyes squeezed shut as >_<, her ahoge standing straight up, a tiny cartoon anger mark near her head",
+   "motion": "she puffs her cheeks bigger and shakes her head in cute annoyance, ahoge twitches",
+   "once": true
+  },
+  "pat": {
+   "label": "摸头",
+   "still": "eyes closed happily in ^ ^ shape, blissful smile, head tilted slightly, three small pink hearts floating near her head",
+   "motion": "she sways side to side blissfully, the little hearts float up and pulse"
+  },
+  "happy": {
+   "label": "开心",
+   "still": "jumping slightly with one hand making a peace sign, eyes closed ^ ^, big open happy smile",
+   "motion": "she hops lightly in place and wiggles her peace sign, overjoyed",
+   "once": true,
+   "tall": true
+  },
+  "drag": {
+   "label": "被拎起",
+   "still": "as if lifted into the air: legs dangling and kicking, arms flailing, surprised wide eyes with tiny pupils, small O-shaped mouth, panicked",
+   "motion": "her legs kick and arms flail in panic as if dangling in the air, slight swinging"
+  },
+  "dizzy": {
+   "label": "晕头",
+   "still": "swirly spiral eyes, wobbly wavy mouth, little yellow stars circling her head, body slightly tilted",
+   "motion": "her head wobbles in circles, the stars orbit around her head, swaying",
+   "once": true
+  },
+  "think": {
+   "label": "思考",
+   "still": "one hand under her chin thinking, eyes looking up and to the side, small flat mouth, curious",
+   "motion": "she taps her chin thoughtfully and tilts her head, eyes glancing around while thinking"
+  },
+  "talk": {
+   "label": "说话",
+   "still": "talking cheerfully, mouth open mid-speech, one hand raised beside her face gesturing, bright sparkling eyes",
+   "motion": "she talks cheerfully, mouth opening and closing as if speaking, small hand gestures"
+  },
+  "sleep": {
+   "label": "睡觉",
+   "still": "She is curled up asleep on a big round fluffy cream-and-orange cushion lying on the ground, eyes closed, a small nose bubble, peaceful, ahoge drooping.",
+   "motion": "she sleeps peacefully curled on the cushion, slow breathing, the nose bubble slowly inflates and shrinks; the cushion stays still"
+  },
+  "wave": {
+   "label": "打招呼",
+   "still": "waving one hand hello energetically, big bright smile, eyes sparkling, welcoming",
+   "motion": "she waves her hand hello back and forth cheerfully",
+   "once": true
+  },
+  "shy": {
+   "label": "害羞",
+   "still": "very shy, deep red blush across her cheeks, both hands together near her mouth, looking away to the side, small embarrassed smile",
+   "motion": "she fidgets shyly, glancing away and back, blush intensifying",
+   "once": true
+  },
+  "angry": {
+   "label": "生气",
+   "still": "hands on hips, angry eyebrows, pouting puffed cheeks, cute tsundere annoyed look",
+   "motion": "she stomps one foot lightly and huffs, cheeks puffing, cute tsundere anger",
+   "once": true
+  },
+  "sad": {
+   "label": "难过",
+   "still": "teary glossy eyes with a small tear, downturned trembling mouth, ahoge drooping, hands clasped",
+   "motion": "she sniffles, shoulders trembling slightly, a small tear wobbles",
+   "once": true
+  },
+  "surprise": {
+   "label": "惊讶",
+   "still": "very surprised, eyes wide open, both hands raised up, mouth open in an O shape, ahoge sticking straight up",
+   "motion": "she jumps slightly in surprise with hands up, ahoge springing up",
+   "once": true,
+   "tall": true
+  },
+  "walk": {
+   "label": "溜达",
+   "still": "turned to face the right side of the image (side profile view facing right), mid-walking step with one foot forward, arms swinging, cheerful smile",
+   "motion": "she walks in place facing right with cute bouncy little steps, arms swinging, hair and ahoge bouncing, like walking on a treadmill, her body stays at the same position in the frame"
+  },
+  "eat": {
+   "label": "吃橘子",
+   "still": "happily eating a peeled orange segment, holding a small round orange fruit in both hands, cheeks full, eyes closed with delight",
+   "motion": "she munches the orange happily, cheeks bobbing as she chews, tiny happy wiggle",
+   "once": true
+  },
+  "yawn": {
+   "label": "打哈欠",
+   "still": "yawning widely with one hand covering her mouth, eyes squeezed sleepily, a small tear at the corner of one eye, ahoge drooping",
+   "motion": "she yawns big and slow, covering her mouth, then blinks sleepily",
+   "once": true
+  },
+  "stretch": {
+   "label": "伸懒腰",
+   "still": "stretching both arms high above her head, eyes closed, refreshed relaxed smile, standing on tiptoes",
+   "motion": "she stretches her arms up high, rising on tiptoes, then relaxes slightly with a happy sigh",
+   "once": true,
+   "tall": true
+  },
+  "look": {
+   "label": "东张西望",
+   "still": "looking curiously to the side with one hand shading her eyes like searching, small open mouth, curious",
+   "motion": "she looks around curiously from left to right with her hand shading her eyes",
+   "once": true
+  },
+  "hum": {
+   "label": "哼歌",
+   "still": "humming a song with eyes closed and a gentle smile, swaying, two small orange music notes floating beside her",
+   "motion": "she sways gently side to side humming, the music notes bob and float",
+   "once": true
+  },
+  "sit": {
+   "label": "坐着晃脚",
+   "still": "She sits on a small round wooden stool with short legs (warm light-brown wood), her hands resting on her knees, legs dangling, relaxed happy smile, looking at the viewer.",
+   "motion": "she sits on the wooden stool swinging her little feet happily and gently rocking, blinking; the stool stays perfectly still"
+  },
+  "love": {
+   "label": "比心",
+   "still": "hugging a big pink heart shape to her chest, eyes closed happily, blushing, small hearts floating around",
+   "motion": "she squeezes the heart and sways shyly, small hearts float up and pulse",
+   "once": true
+  },
+  "drink": {
+   "label": "喝热可可",
+   "still": "holding a small cream-colored mug with both hands and sipping, eyes closed contentedly, a little steam rising",
+   "motion": "she sips from the mug slowly, then sighs contentedly, steam rising",
+   "once": true
+  },
+  "cheer": {
+   "label": "加油",
+   "still": "cheering with two small orange pom-poms raised high, big open smile, eyes sparkling, jumping slightly",
+   "motion": "she shakes the pom-poms energetically and hops, cheering",
+   "once": true,
+   "tall": true
+  },
+  "sneeze": {
+   "label": "打喷嚏",
+   "still": "about to sneeze cutely, eyes squeezed shut, nose scrunched, head tilted back slightly, hands near her face",
+   "motion": "she builds up to a cute little sneeze, her head jerks forward with a tiny achoo, then she rubs her nose",
+   "once": true
+  },
+  "slurp": {
+   "label": "面无表情嗦面",
+   "still": "deadpan blank expression with half-lidded empty eyes staring straight at the viewer while slurping a long bundle of noodles that hangs from her mouth, holding chopsticks in one hand, comedic anime meme face",
+   "motion": "she keeps a totally deadpan blank stare at the viewer while slowly slurping the noodles up into her mouth, chewing expressionlessly, comedic timing",
+   "once": true
+  },
+  "meh": {
+   "label": "无语",
+   "still": "unamused deadpan face: flat half-closed eyes with small dot pupils, tiny downturned wavy mouth, slightly puffed cheeks, unimpressed annoyed side-eye, comedic chibi meme expression, arms hanging limp",
+   "motion": "she keeps the unamused flat side-eye, slowly blinks once with half-lidded eyes, lets out a tiny annoyed sigh, cheeks slightly puffing",
+   "once": true
+  },
+  "sob": {
+   "label": "哭唧唧",
+   "still": "comically crying: eyes squeezed shut with huge waterfall streams of tears gushing out, wobbly wide-open wailing mouth, blushing, fists by her face, exaggerated chibi meme crying",
+   "motion": "she wails comically, the waterfall tears gush and splash continuously, her mouth wobbles, body shaking with sobs",
+   "once": true
+  },
+  "smug": {
+   "label": "得意",
+   "still": "smug face: half-closed eyes with a sly look, cat-like smirk with one fang showing, one hand covering her mouth while giggling smugly, little sparkle, comedic",
+   "motion": "she giggles smugly behind her hand, shoulders bouncing, eyebrows wiggling, the sparkle twinkles",
+   "once": true
+  },
+  "derp": {
+   "label": "灵魂出窍",
+   "still": "dazed blank face with tiny empty dot eyes and open mouth, a small white cartoon ghost soul floating out of her mouth, body limp, exhausted comedic meme expression",
+   "motion": "her little ghost soul floats and wiggles out of her mouth and drifts slightly, her body sways limply, completely dazed",
+   "once": true
+  },
+  "bleh": {
+   "label": "略略略",
+   "still": "teasing face: pulling down one lower eyelid with a finger and sticking her tongue out, akanbe gesture, the other eye winking, playful and cheeky",
+   "motion": "she wiggles her tongue teasingly while pulling her eyelid, bobbing her head cheekily",
+   "once": true
+  },
+  "shock": {
+   "label": "震惊",
+   "still": "extreme shock: completely white blank eyes, jaw dropped wide open, vertical shock lines on her face, frozen stiff like stone, comedic anime shock meme",
+   "motion": "she stays frozen in shock, trembling slightly, the shock lines flicker, tiny comedic shiver",
+   "once": true
+  },
+  "drool": {
+   "label": "馋",
+   "still": "staring dreamily upward with sparkling starry eyes, drooling with a little drop of saliva at the corner of her open smiling mouth, hands clasped together, hungry for food",
+   "motion": "she sways dreamily, her starry eyes twinkle, the drool drop wobbles, she wiggles excitedly",
+   "once": true,
+   "tall": true
+  },
+  "click": {
+   "label": "陪你点鼠标",
+   "still": "she holds a tiny round orange computer mouse in one hand in front of her chest and clicks it with the index finger of her other hand, focused cheerful face, small open mouth, a tiny cartoon click sparkle near the mouse",
+   "motion": "she clicks the tiny mouse rhythmically with her index finger, nodding slightly with each click, little click sparkles pop"
+  },
+  "read": {
+   "label": "看绘本",
+   "still": "She sits on a small round wooden stool reading an open colorful picture book held in both hands, focused and delighted expression.",
+   "motion": "she reads the picture book on the stool, turning a page, eyes moving over the pictures, small delighted reactions; the stool stays still"
+  },
+  "umbrella": {
+   "label": "撑伞",
+   "still": "She stands holding a small open orange umbrella over her head with both hands, a few light-blue raindrops around the umbrella, cheerful.",
+   "motion": "she holds the umbrella and sways gently, little raindrops fall and bounce off the umbrella",
+   "tall": true
+  },
+  "fan": {
+   "label": "扇扇子",
+   "still": "She stands fanning herself with a small round handheld paper fan (white with an orange pattern), a little sweat drop, cheeks pink from heat, slightly tired cute face.",
+   "motion": "she fans herself quickly with the paper fan, hair fluttering slightly from the breeze, a tiny sweat drop"
+  },
+  "scarf": {
+   "label": "围围巾",
+   "still": "She wears a chunky warm red-orange knitted scarf wrapped around her neck, holding her hands together near her mouth, shivering cutely, small white breath puffs, rosy cheeks.",
+   "motion": "she shivers cutely and snuggles into her scarf, small white breath puffs appear and fade"
+  },
+  "water": {
+   "label": "浇花",
+   "still": "She stands watering a small terracotta flower pot with a tiny sprout using a small yellow watering can, the pot sits on the ground beside her, gentle happy smile.",
+   "motion": "she tilts the small watering can and a gentle stream of water pours onto the sprout, the sprout wiggles happily; the pot stays still"
+  },
+  "game": {
+   "label": "打游戏",
+   "still": "She sits on a small round wooden stool playing a small handheld game console held in both hands, focused excited face, tongue slightly out.",
+   "motion": "she taps the buttons of the handheld console rapidly, leaning slightly with excitement; the stool stays still"
+  },
+  "music": {
+   "label": "听歌",
+   "still": "She stands wearing big orange over-ear headphones, eyes closed, bobbing happily to music, two small music notes floating nearby.",
+   "motion": "she bobs her head to the music with eyes closed, the music notes float and bounce"
+  },
+  "search": {
+   "label": "查资料",
+   "still": "She stands holding a big round magnifying glass up to one eye, the eye looks huge through the lens, curious searching expression, the other hand on her hip.",
+   "motion": "she moves the magnifying glass around slowly as if searching, her eye looking big through the lens, curious"
+  }
+ },
+ "emotionHints": "happy 开心 / shy 害羞 / angry 生气 / sad 难过 / surprise 惊讶 / think 思考 / normal 平常 / love 喜欢、感动 / smug 得意坏笑 / speechless 无语嫌弃 / cry 哭唧唧（夸张搞笑地哭）/ shock 震惊石化 / tired 累到灵魂出窍 / tease 吐舌做鬼脸 / hungry 馋到流口水 / proud 加油、骄傲"
+}

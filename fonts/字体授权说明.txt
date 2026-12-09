@@ -1,0 +1,9 @@
+本程序内置的字体均为开源字体，按 SIL Open Font License 1.1 授权，可免费个人及商用、可随软件再分发：
+
+- 悠哉字体 Yozai        https://github.com/lxgw/yozai-font          SIL OFL 1.1
+- 小赖字体 Xiaolai      https://github.com/lxgw/kose-font           SIL OFL 1.1
+- 站酷快乐体 ZCOOL KuaiLe https://fonts.google.com/specimen/ZCOOL+KuaiLe  SIL OFL 1.1（kuaile/OFL.txt）
+- 霞鹜文楷 LXGW WenKai  https://github.com/lxgw/LxgwWenKai          SIL OFL 1.1（wenkai/OFL.txt）
+
+网页字体切片来自 中文网字计划（@chinese-fonts）与 lxgw-wenkai-screen-webfont。
+SIL OFL 1.1 全文：https://openfontlicense.org

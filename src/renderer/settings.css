@@ -1,0 +1,3 @@
+/* 设置窗口专用（通用样式见 common.css） */
+#provider { font-weight: 700; }
+#testResult { word-break: break-all; }

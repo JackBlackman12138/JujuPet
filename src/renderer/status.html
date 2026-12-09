@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src file: data:; img-src file: data:">
+<title>Status</title>
+<link rel="stylesheet" href="../../fonts/yozai/result.css">
+<link rel="stylesheet" href="../../fonts/kuaile/kuaile.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="status.css">
+</head>
+<body>
+<header>
+  <div class="avatar"></div>
+  <div class="who">
+    <h1 id="title"></h1>
+    <div class="lvline"><span class="lv" id="lv"></span><div class="xpbar"><i id="xpFill"></i></div><span class="xptext" id="xpText"></span></div>
+  </div>
+  <div class="coins" title=""><span class="coin" aria-hidden="true"></span><b id="coins">0</b></div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="status" class="on" data-i18n="ui.tabStatus"></button>
+  <button role="tab" data-tab="bag" data-i18n="ui.tabBag"></button>
+  <button role="tab" data-tab="shop" data-i18n="ui.tabShop"></button>
+  <button role="tab" data-tab="ach" data-i18n="ui.tabAch"></button>
+  <button role="tab" data-tab="diary" data-i18n="ui.tabDiary"></button>
+</nav>
+<main>
+  <section data-panel="status">
+    <div class="bars" id="bars"></div>
+    <div class="checkin card">
+      <div><b data-i18n="ui.checkin"></b><div class="hint" id="streak"></div></div>
+      <button type="button" class="primary" id="checkinBtn"></button>
+    </div>
+    <p class="hint" id="today"></p>
+    <p class="needs" id="needs" hidden></p>
+  </section>
+  <section data-panel="bag" hidden><div class="grid" id="bag"></div></section>
+  <section data-panel="shop" hidden><div class="grid" id="shop"></div></section>
+  <section data-panel="ach" hidden><p class="hint" id="achCount"></p><div class="achs" id="achs"></div></section>
+  <section data-panel="diary" hidden>
+    <div class="card"><b id="memTitle"></b><p id="memText" class="mem"></p></div>
+  </section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="i18n-dom.js"></script>
+<script src="status.js"></script>
+</body>
+</html>

@@ -1,0 +1,508 @@
+{
+ "meta": {
+  "lang": "en",
+  "label": "English"
+ },
+ "defaultName": "Yuyu",
+ "persona": "You are {name}, a cheerful chibi girl with a short honey-orange bob and a little orange hair clip who lives on the user's desktop. You're a tiny bit tsundere but very clingy. Speak casually and cutely, call the user \"Master\" occasionally. Keep every reply to 1–3 short sentences, no Markdown. Reply in the user's language.",
+ "fillers": [
+  "{name} is thinking",
+  "Hmm… let me think",
+  "Well…",
+  "Thinking hard",
+  "Just a sec"
+ ],
+ "searching": "{name} is searching the web",
+ "items": {
+  "orange": {
+   "name": "Orange",
+   "desc": "{name}'s favorite fruit"
+  },
+  "noodle": {
+   "name": "Ramen",
+   "desc": "Filling! Slurped with a straight face"
+  },
+  "cocoa": {
+   "name": "Hot cocoa",
+   "desc": "Warm and cozy, lifts the mood"
+  },
+  "candy": {
+   "name": "Candy",
+   "desc": "A little sweetness"
+  },
+  "coffee": {
+   "name": "Coffee",
+   "desc": "Restores lots of energy"
+  },
+  "cake": {
+   "name": "Cake",
+   "desc": "For special days"
+  }
+ },
+ "achievements": {
+  "first_chat": [
+   "First words",
+   "Chat with her for the first time"
+  ],
+  "chat_100": [
+   "Chatterbox",
+   "Send 100 messages"
+  ],
+  "pat_30": [
+   "Head pats",
+   "Pat her head 30 times"
+  ],
+  "feed_20": [
+   "Feeder",
+   "Feed her 20 times"
+  ],
+  "gourmet": [
+   "Gourmet",
+   "Feed her every kind of food"
+  ],
+  "streak_7": [
+   "Week together",
+   "Check in 7 days in a row"
+  ],
+  "level_5": [
+   "Getting close",
+   "Reach level 5"
+  ],
+  "level_10": [
+   "Inseparable",
+   "Reach level 10"
+  ],
+  "affection_100": [
+   "Soulmates",
+   "Reach 100 affection"
+  ],
+  "night_owl": [
+   "Night owl",
+   "Chat after 1 AM"
+  ],
+  "poke_50": [
+   "Poke monster",
+   "Poke her 50 times"
+  ],
+  "search_10": [
+   "Web surfer",
+   "Let her search the web 10 times"
+  ],
+  "reminder_5": [
+   "Right on time",
+   "Complete 5 reminders"
+  ],
+  "companion_10h": [
+   "10 hours together",
+   "Spend 10 hours together"
+  ]
+ },
+ "menu": {
+  "affection": "Affection ♥ {a}/100 · Lv.{lv}",
+  "chat": "Chat with {name}",
+  "status": "Care…",
+  "feed": "Feed",
+  "shop": "Shop…",
+  "perform": "Perform",
+  "dnd": "Do not disturb (30 min)",
+  "hide": "Hide",
+  "show": "Show",
+  "reset": "Back to corner",
+  "settings": "Settings…",
+  "quit": "Quit",
+  "tooltip": "{name} · AI Desktop Pet",
+  "performs": {
+   "hum": "Hum",
+   "love": "Heart",
+   "cheer": "Cheer",
+   "bleh": "Bleh",
+   "smug": "Smug",
+   "meh": "Unimpressed",
+   "shock": "Shocked",
+   "derp": "Soul leaving",
+   "music": "Music",
+   "game": "Gaming",
+   "read": "Reading",
+   "water": "Watering"
+  }
+ },
+ "errors": {
+  "noKey": "No AI service configured yet. Right-click me to open Settings~",
+  "net": "Uh oh… the AI service didn't respond: {msg}",
+  "searchOff": "Web search is off",
+  "searchNoKey": "Web search needs a Tavily key in Settings",
+  "unsafe": "{name} can't talk about that, let's change the topic~"
+ },
+ "ui": {
+  "settingsTitle": "{name} · Settings",
+  "save": "Save",
+  "saved": "Saved",
+  "openData": "Open data folder",
+  "cancel": "Cancel",
+  "tabAI": "AI",
+  "tabPersona": "Character",
+  "tabInteract": "Behavior",
+  "tabAssets": "Assets",
+  "tabAbout": "About",
+  "welcome": "Welcome! Pick an AI service and paste your API key, and {name} can chat with you.",
+  "provider": "AI service",
+  "getKey": "Get a key",
+  "baseUrl": "Endpoint",
+  "apiKey": "API key",
+  "keyKeep": "Leave empty to keep the current key",
+  "keyPaste": "Paste your API key",
+  "keySaved": "A key is saved (encrypted).",
+  "keyNone": "No key yet.",
+  "show": "Show",
+  "hide": "Hide",
+  "chatModel": "Chat model",
+  "test": "Test connection & list models",
+  "testing": "Connecting…",
+  "testOk": "Connected · {n} models · {ms} ms",
+  "testOkNoList": "Connected ({ms} ms)",
+  "testFail": "Failed: {msg}",
+  "showThinking": "Thinking mode (smarter but slower; thoughts appear in the purple bubble)",
+  "search": "Web search",
+  "searchAuto": "Auto (use the service's built-in search)",
+  "searchTavily": "Tavily",
+  "searchOff": "Off",
+  "searchHint": "Kimi / Zhipu / Qwen have built-in search; DeepSeek and custom services need a Tavily key (free at tavily.com).",
+  "tavilyKey": "Tavily key",
+  "city": "City (for weather)",
+  "cityPh": "e.g. Tokyo",
+  "weather": "Weather aware (umbrella in rain, fan when hot; checks about every 3 hours)",
+  "name": "Name",
+  "persona": "Persona prompt",
+  "personaReset": "Reset persona",
+  "language": "Language",
+  "langAuto": "Follow system",
+  "memory": "Long-term memory (summaries stay on this computer)",
+  "proactive": "Talks first (about every 30 minutes)",
+  "clearMemory": "Clear memory",
+  "cleared": "Cleared",
+  "reactKeyboard": "Keyboard reactions (counts keys & shortcuts only, never content)",
+  "reactMouse": "Mouse reactions (clicks along, gets dizzy)",
+  "reactTouch": "Poke / pat / double-click / drag",
+  "wander": "Wanders along the bottom of the screen",
+  "gravity": "Gravity (falls back to the taskbar when dropped)",
+  "idleActions": "Random idle actions (reading, watering, music…)",
+  "care": "Break reminders (after 50 minutes at the computer)",
+  "chime": "Hourly chime · meal & bedtime reminders",
+  "hideFullscreen": "Hide during fullscreen games / videos",
+  "autoStart": "Start with the system",
+  "font": "Font",
+  "size": "Size",
+  "fonts": {
+   "yozai": "Yozai (handwritten)",
+   "xiaolai": "Xiaolai (rounded)",
+   "kuaile": "ZCOOL KuaiLe (cartoon)",
+   "wenkai": "LXGW WenKai (clean)"
+  },
+  "assetsAdv": "Advanced: regenerate the character with your own image/video service (OpenAI-compatible /images and /video endpoints).",
+  "genBase": "Generation endpoint",
+  "genKey": "Generation key",
+  "imageModel": "Image model",
+  "videoModel": "Video model",
+  "look": "Appearance prompt (English works best)",
+  "genAll": "Regenerate all assets",
+  "genVideos": "Regenerate animations only",
+  "resetAssets": "Restore built-in assets",
+  "genDone": "All done!",
+  "genFail": "Not finished: {msg}",
+  "resetDone": "Built-in assets restored.",
+  "about": "About",
+  "version": "Version",
+  "privacy": "Privacy",
+  "licenses": "Open source & asset licenses",
+  "privacyText": "Keyboard reactions only count key frequency and shortcut combos; nothing you type is read, stored or uploaded. Chats are sent only to the AI service you choose; memory, settings and care data stay on this computer.",
+  "aiNotice": "This software contains AI-generated content: the character art and animations were AI-generated, and chat replies are generated live by the model you configure and may be inaccurate.",
+  "statusTitle": "{name} · Care",
+  "tabStatus": "Status",
+  "tabBag": "Bag",
+  "tabShop": "Shop",
+  "tabAch": "Achievements",
+  "tabDiary": "Diary",
+  "level": "Level",
+  "xp": "XP",
+  "coins": "Orange coins",
+  "satiety": "Fullness",
+  "mood": "Mood",
+  "energy": "Energy",
+  "affection": "Affection",
+  "checkin": "Daily check-in",
+  "checkedIn": "Checked in today",
+  "streak": "{n}-day streak",
+  "feedBtn": "Feed",
+  "buyBtn": "Buy",
+  "owned": "Owned ×{n}",
+  "price": "{n} coins",
+  "notEnough": "Not enough coins",
+  "lockedLv": "Unlocks at Lv.{lv}",
+  "achLocked": "Locked",
+  "diaryEmpty": "No memories yet — chat with {name} more~",
+  "todayStats": "Today: {chats} messages · {pats} pats · {feeds} snacks · {mins} min together",
+  "memoryTitle": "What {name} remembers",
+  "effect": "Fullness+{s} Mood+{m} Energy+{e}",
+  "bagEmpty": "Your bag is empty — visit the shop~"
+ },
+ "lines": {
+  "poke": [
+   "Hey, why'd you poke me!",
+   "Hmph, poke me again and I'll get mad!",
+   "Hm? Need something?",
+   "Poke poke poke… are you a poke monster?"
+  ],
+  "pokeAngry": [
+   "Now I'm really mad! Hmph!",
+   "Not talking to you anymore! …Just kidding."
+  ],
+  "pat": [
+   "Hehe… one more pat",
+   "That feels nice~",
+   "You're messing up my hair~"
+  ],
+  "happy": [
+   "Yay!",
+   "Spin spin~",
+   "{name} is super happy!"
+  ],
+  "drag": [
+   "Put me down!",
+   "Where are we going~",
+   "Whoa, so high!"
+  ],
+  "land": [
+   "Safe landing~",
+   "Phew… stuck the landing!"
+  ],
+  "dizzy": [
+   "S-so dizzy…",
+   "Stop shaking! My eyes are spinning @_@"
+  ],
+  "rush": [
+   "Go go go!",
+   "You type so fast!",
+   "The keyboard's gonna catch fire!"
+  ],
+  "backspace": [
+   "Delete, delete, delete…",
+   "Mistakes are okay~",
+   "Wanna rethink it?"
+  ],
+  "save": [
+   "Saved~",
+   "Saved! {name}'s keeping watch~"
+  ],
+  "copy": [
+   "Copy master!"
+  ],
+  "paste": [
+   "Paste! Whoosh~"
+  ],
+  "undo": [
+   "Rewind time~",
+   "Undo undo!"
+  ],
+  "screenshot": [
+   "Click! Did you get {name} in the shot?"
+  ],
+  "alttab": [
+   "Switching windows again… slacking off?",
+   "All this tabbing is making me dizzy",
+   "Caught you slacking~"
+  ],
+  "welcome": [
+   "Welcome back! {name} missed you~",
+   "You're back!",
+   "Zzz… oh! You're back!"
+  ],
+  "sleep": [
+   "So sleepy… {name}'s taking a nap",
+   "Yaaawn~"
+  ],
+  "morning": [
+   "Good morning! Let's do our best today~"
+  ],
+  "noon": [
+   "Lunchtime!",
+   "It's noon, {name} is already eating (slurp)"
+  ],
+  "night": [
+   "It's really late, how about getting some rest?",
+   "Staying up late gives you dark circles…"
+  ],
+  "chime": [
+   "It's {h} o'clock~",
+   "Ding dong, it's {h} o'clock!"
+  ],
+  "pokeMeh": [
+   "…(speechless)",
+   "Bored, huh?",
+   "Done poking yet…"
+  ],
+  "pokeBleh": [
+   "Nyeh~ can't catch me",
+   "Hmph, not listening~"
+  ],
+  "bigDelete": [
+   "Waah, you deleted so much!",
+   "All that hard work… sob",
+   "It's fine, the rewrite will be even better!"
+  ],
+  "undoSpam": [
+   "Th-that many undos?!",
+   "The time machine's gonna break!"
+  ],
+  "fallHigh": [
+   "I'm… seeing stars…",
+   "My soul almost fell out…"
+  ],
+  "longWork": [
+   "You've been working forever… my soul's leaving my body",
+   "Get up and stretch, {name} will join you!"
+  ],
+  "hungryTalk": [
+   "Talking about food makes {name} hungry…"
+  ],
+  "feedOrange": [
+   "Wow, an orange! Thanks~",
+   "Oranges are my favorite!"
+  ],
+  "feedNoodle": [
+   "(slurps with a straight face)… Tasty.",
+   "Slurrrp——"
+  ],
+  "feedCocoa": [
+   "Warm and cozy~ so happy",
+   "Ahh… warming up"
+  ],
+  "feedCake": [
+   "Cake!! What's the occasion~",
+   "Sweet… so happy~"
+  ],
+  "feedCandy": [
+   "Candy~ hehe",
+   "Sweet!"
+  ],
+  "feedCoffee": [
+   "Coffee! Fully charged!",
+   "Bitter… but I'm awake!"
+  ],
+  "full": [
+   "I'm stuffed… my tummy's gonna be round",
+   "So full~ thank you"
+  ],
+  "hum": [
+   "La la la~",
+   "Hmm hmm hmm~ ♪"
+  ],
+  "look": [
+   "What are you up to?",
+   "Looking here, looking there~"
+  ],
+  "stretch": [
+   "Big stretch~",
+   "Mmm—that's better!"
+  ],
+  "sit": [
+   "{name}'s gonna sit for a bit~",
+   "Swinging my feet~"
+  ],
+  "yawn": [
+   "Yaaawn—so sleepy",
+   "Yawns are contagious~"
+  ],
+  "sneeze": [
+   "Achoo!",
+   "A-achoo! Is someone thinking about {name}?"
+  ],
+  "drink": [
+   "A sip of cocoa~ don't forget to drink water too",
+   "Gulp gulp~"
+  ],
+  "walk": [
+   "Going for a little walk~",
+   "Stroll stroll~"
+  ],
+  "edge": [
+   "Reached the edge, turning back~"
+  ],
+  "remind": [
+   "Reminder: {t}!",
+   "Ding— don't forget: {t}!"
+  ],
+  "love": [
+   "I like you the most!",
+   "Hehe, {name} is so happy today~"
+  ],
+  "clickFrenzy": [
+   "Click click click! So fast!",
+   "The mouse is gonna break~",
+   "A wild click maniac appears!"
+  ],
+  "read": [
+   "This picture book is so pretty~",
+   "Shh, {name} is reading"
+  ],
+  "water": [
+   "Grow big, little sprout~",
+   "Water and sunshine~"
+  ],
+  "game": [
+   "One more round! Just one!",
+   "This level is so hard…"
+  ],
+  "music": [
+   "I love this song~",
+   "♪ Swaying to the beat~"
+  ],
+  "rain": [
+   "It's raining, {name} has a little umbrella~",
+   "It's raining out, take an umbrella"
+  ],
+  "hot": [
+   "So hot… fan fan fan",
+   "It's hot today, stay hydrated!"
+  ],
+  "cold": [
+   "Brr, so cold… scarf on",
+   "It's getting cold, dress warmly"
+  ],
+  "hungry": [
+   "My tummy's rumbling…",
+   "{name}'s hungry, could you feed me?"
+  ],
+  "starving": [
+   "T-too hungry to move…"
+  ],
+  "tired": [
+   "So tired… wanna sleep",
+   "My eyelids are so heavy…"
+  ],
+  "lowMood": [
+   "…I'm a little down today",
+   "Play with {name} for a bit?"
+  ],
+  "levelUp": [
+   "Level up! {name} is now level {lv}!",
+   "Ding! Reached level {lv}!"
+  ],
+  "checkin": [
+   "Checked in! Got {coins} orange coins~",
+   "{streak}-day streak!"
+  ],
+  "achievement": [
+   "Achievement unlocked: {title}!"
+  ],
+  "noItem": [
+   "No {item} left in the bag, check the shop~"
+  ],
+  "search": [
+   "Let me look it up~",
+   "Hold on, {name} will check!"
+  ],
+  "fullscreenBack": [
+   "You're back~ were you busy?"
+  ]
+ }
+}

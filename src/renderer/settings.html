@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src file: data:; img-src file: data:">
+<title>Settings</title>
+<link rel="stylesheet" href="../../fonts/yozai/result.css">
+<link rel="stylesheet" href="../../fonts/kuaile/kuaile.css">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<header>
+  <div class="avatar"></div>
+  <h1 id="title">Settings</h1>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="ai" class="on" data-i18n="ui.tabAI"></button>
+  <button role="tab" data-tab="persona" data-i18n="ui.tabPersona"></button>
+  <button role="tab" data-tab="interact" data-i18n="ui.tabInteract"></button>
+  <button role="tab" data-tab="assets" data-i18n="ui.tabAssets"></button>
+  <button role="tab" data-tab="about" data-i18n="ui.tabAbout"></button>
+</nav>
+
+<main>
+  <section data-panel="ai">
+    <p class="banner" id="welcome" hidden></p>
+    <div class="field">
+      <label for="provider" data-i18n="ui.provider"></label>
+      <div class="row"><select id="provider" class="grow"></select><button type="button" id="getKey" class="ghost" data-i18n="ui.getKey"></button></div>
+    </div>
+    <div class="field"><label for="baseUrl" data-i18n="ui.baseUrl"></label><input id="baseUrl" type="url"></div>
+    <div class="field">
+      <label for="apiKey" data-i18n="ui.apiKey"></label>
+      <div class="row"><input id="apiKey" type="password" autocomplete="off" class="grow"><button type="button" id="toggleKey" class="ghost" data-i18n="ui.show"></button></div>
+      <p class="hint" id="keyHint"></p>
+    </div>
+    <datalist id="modelList"></datalist>
+    <div class="field"><label for="chatModel" data-i18n="ui.chatModel"></label><input id="chatModel" list="modelList"></div>
+    <div class="row"><button type="button" id="testBtn" class="ghost grow" data-i18n="ui.test"></button></div>
+    <p id="testResult" class="status" hidden></p>
+    <label class="check"><input type="checkbox" id="showThinking"><span data-i18n="ui.showThinking"></span></label>
+    <hr>
+    <div class="field">
+      <label for="searchMode" data-i18n="ui.search"></label>
+      <select id="searchMode">
+        <option value="auto" data-i18n="ui.searchAuto"></option>
+        <option value="tavily" data-i18n="ui.searchTavily"></option>
+        <option value="off" data-i18n="ui.searchOff"></option>
+      </select>
+      <p class="hint" data-i18n="ui.searchHint"></p>
+    </div>
+    <div class="field" id="tavilyField">
+      <label for="tavilyKey" data-i18n="ui.tavilyKey"></label>
+      <div class="row"><input id="tavilyKey" type="password" autocomplete="off" class="grow"><button type="button" id="getTavily" class="ghost" data-i18n="ui.getKey"></button></div>
+      <p class="hint" id="tavilyHint"></p>
+    </div>
+    <div class="field"><label for="city" data-i18n="ui.city"></label><input id="city" type="text" data-i18n-ph="ui.cityPh"></div>
+    <label class="check"><input type="checkbox" id="weather"><span data-i18n="ui.weather"></span></label>
+  </section>
+
+  <section data-panel="persona" hidden>
+    <div class="field"><label for="name" data-i18n="ui.name"></label><input id="name" type="text" maxlength="12"></div>
+    <div class="field">
+      <label for="persona" data-i18n="ui.persona"></label>
+      <textarea id="persona" rows="7"></textarea>
+      <div class="row"><button type="button" id="personaReset" class="ghost" data-i18n="ui.personaReset"></button></div>
+    </div>
+    <div class="field">
+      <label for="language" data-i18n="ui.language"></label>
+      <select id="language"><option value="auto" data-i18n="ui.langAuto"></option><option value="zh-CN">简体中文</option><option value="en">English</option></select>
+    </div>
+    <label class="check"><input type="checkbox" id="memory"><span data-i18n="ui.memory"></span></label>
+    <label class="check"><input type="checkbox" id="proactive"><span data-i18n="ui.proactive"></span></label>
+    <div class="row"><button type="button" id="clearMem" class="ghost" data-i18n="ui.clearMemory"></button></div>
+  </section>
+
+  <section data-panel="interact" hidden>
+    <label class="check"><input type="checkbox" id="reactKeyboard"><span data-i18n="ui.reactKeyboard"></span></label>
+    <label class="check"><input type="checkbox" id="reactMouse"><span data-i18n="ui.reactMouse"></span></label>
+    <label class="check"><input type="checkbox" id="reactTouch"><span data-i18n="ui.reactTouch"></span></label>
+    <label class="check"><input type="checkbox" id="wander"><span data-i18n="ui.wander"></span></label>
+    <label class="check"><input type="checkbox" id="gravity"><span data-i18n="ui.gravity"></span></label>
+    <label class="check"><input type="checkbox" id="idleActions"><span data-i18n="ui.idleActions"></span></label>
+    <label class="check"><input type="checkbox" id="care"><span data-i18n="ui.care"></span></label>
+    <label class="check"><input type="checkbox" id="chime"><span data-i18n="ui.chime"></span></label>
+    <label class="check"><input type="checkbox" id="hideFullscreen"><span data-i18n="ui.hideFullscreen"></span></label>
+    <label class="check"><input type="checkbox" id="autoStart"><span data-i18n="ui.autoStart"></span></label>
+    <div class="field"><label for="font" data-i18n="ui.font"></label>
+      <select id="font"><option value="yozai" data-i18n="ui.fonts.yozai"></option><option value="xiaolai" data-i18n="ui.fonts.xiaolai"></option><option value="kuaile" data-i18n="ui.fonts.kuaile"></option><option value="wenkai" data-i18n="ui.fonts.wenkai"></option></select>
+    </div>
+    <div class="field"><label for="size"><span data-i18n="ui.size"></span> <span id="sizeVal"></span></label><input id="size" type="range" min="130" max="320" step="10"></div>
+  </section>
+
+  <section data-panel="assets" hidden>
+    <p class="hint" data-i18n="ui.assetsAdv"></p>
+    <div class="field"><label for="genBaseUrl" data-i18n="ui.genBase"></label><input id="genBaseUrl" type="url"></div>
+    <div class="field"><label for="genKey" data-i18n="ui.genKey"></label><input id="genKey" type="password" autocomplete="off"><p class="hint" id="genKeyHint"></p></div>
+    <div class="row">
+      <div class="field grow"><label for="imageModel" data-i18n="ui.imageModel"></label><input id="imageModel"></div>
+      <div class="field grow"><label for="videoModel" data-i18n="ui.videoModel"></label><input id="videoModel"></div>
+    </div>
+    <div class="field"><label for="look" data-i18n="ui.look"></label><textarea id="look" rows="5"></textarea></div>
+    <div class="row"><button type="button" id="genAll" class="primary grow" data-i18n="ui.genAll"></button></div>
+    <div class="row"><button type="button" id="genVideos" class="ghost grow" data-i18n="ui.genVideos"></button><button type="button" id="resetAssets" class="ghost grow" data-i18n="ui.resetAssets"></button></div>
+    <pre id="genLog" hidden></pre>
+  </section>
+
+  <section data-panel="about" hidden>
+    <div class="card"><b data-i18n="ui.version"></b> <span id="version"></span></div>
+    <div class="card"><b data-i18n="ui.privacy"></b><p data-i18n="ui.privacyText"></p></div>
+    <div class="card"><p data-i18n="ui.aiNotice"></p></div>
+    <div class="row">
+      <button type="button" class="ghost grow" id="openPrivacy" data-i18n="ui.privacy"></button>
+      <button type="button" class="ghost grow" id="openLicenses" data-i18n="ui.licenses"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="saved" class="saved" hidden data-i18n="ui.saved"></span>
+  <button type="button" id="openData" class="ghost" data-i18n="ui.openData"></button>
+  <button type="button" id="saveBtn" class="primary" data-i18n="ui.save"></button>
+</footer>
+<script src="i18n-dom.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+node_modules/
+out/
+dist/
+*.zip
+*.tar
+*.log
+.DS_Store
+Thumbs.db
+
+# 密钥：永远不要提交
+.env
+.env.*
+API_KEY*.txt
+APIKEY*.txt
+AIGC_API*.txt
+steam_appid.txt
+
+# 素材生产的中间产物（很大，只在本机保留）
+art/
