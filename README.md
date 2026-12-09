@@ -13,6 +13,7 @@
 <img src="https://img.shields.io/badge/动画-45%20种%20·%2060fps-FF7AA2?style=flat-square">
 <img src="https://img.shields.io/badge/AI-Kimi%20·%20GLM%20·%20DeepSeek%20·%20Qwen-8C6EFF?style=flat-square">
 <img src="https://img.shields.io/badge/i18n-中文%20·%20English-5AC8FA?style=flat-square">
+<img src="https://img.shields.io/badge/代码-MIT-7CC46A?style=flat-square">
 </p>
 
 <a href="docs/readme/juju_mad.mp4"><img src="docs/readme/mad.gif" alt="小橘 Juju 音MAD" width="80%"></a>
@@ -141,7 +142,8 @@ test/          单元测试
 
 ## 📜 版权
 
-© 2026 JujuPet。保留所有权利。角色「小橘 / Juju」及全部美术、动画素材归作者所有，未经许可不得使用。
+- **代码**：[MIT 协议](LICENSE)，欢迎学习、修改、二次开发。
+- **角色与素材**：「小橘 / Juju」的名字、形象，以及 `assets/`、`docs/readme/` 里的全部图片、动画、宣传片和配乐，© 2026 JujuPet 保留所有权利，不在 MIT 范围内。Fork 代码做自己的作品时，请换成你自己的角色和素材。
 
 内置字体与第三方组件的授权见 [THIRD_PARTY.md](docs/THIRD_PARTY.md)。
 

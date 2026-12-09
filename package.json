@@ -5,7 +5,7 @@
   "description": "Juju · AI desktop pet (小橘 · AI 智能桌宠)",
   "main": "src/main/index.js",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "JujuPet",
   "scripts": {
     "start": "electron .",

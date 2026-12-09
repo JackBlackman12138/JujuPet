@@ -13,6 +13,7 @@
 <img src="https://img.shields.io/badge/animations-45%20·%2060fps-FF7AA2?style=flat-square">
 <img src="https://img.shields.io/badge/AI-Kimi%20·%20GLM%20·%20DeepSeek%20·%20Qwen-8C6EFF?style=flat-square">
 <img src="https://img.shields.io/badge/i18n-中文%20·%20English-5AC8FA?style=flat-square">
+<img src="https://img.shields.io/badge/code-MIT-7CC46A?style=flat-square">
 </p>
 
 <a href="docs/readme/juju_mad.mp4"><img src="docs/readme/mad.gif" alt="Juju MAD" width="80%"></a>
@@ -141,7 +142,8 @@ At runtime she is keyed in real time with WebGL (with translucency unmixing); ex
 
 ## 📜 Copyright
 
-© 2026 JujuPet. All rights reserved. The character "Juju / 小橘" and all art and animation assets belong to the author and may not be used without permission.
+- **Code**: [MIT License](LICENSE) — feel free to learn from it, modify it and build on it.
+- **Character & assets**: the name and likeness of "Juju / 小橘" and all images, animations, the trailer and its soundtrack in `assets/` and `docs/readme/` are © 2026 JujuPet, all rights reserved, and are not covered by the MIT License. If you fork the code, please use your own character and art.
 
 Bundled fonts and third-party components: see [THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
